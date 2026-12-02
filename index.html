@@ -74,6 +74,14 @@
       font-size: 0.95rem !important;
     }
 
+
+    /* Bold, clear Bengali numeric typography in screen and print */
+    .bn-num, .bp-bn-digit { font-family: 'Hind Siliguri', 'Noto Serif Bengali', sans-serif !important; font-weight: 800 !important; -webkit-text-stroke: 0.22px currentColor; }
+    @media print {
+      #print-area, #print-area * { font-family: 'Hind Siliguri', 'Noto Serif Bengali', sans-serif !important; }
+      #print-area .bn-num, #print-area .bp-bn-digit, #print-area td, #print-area th { font-weight: 800 !important; -webkit-text-stroke: 0.25px #000 !important; }
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #E2E8F0; }
@@ -106,10 +114,24 @@
       #print-area {
         display: block !important;
         width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
         position: static !important;
         box-shadow: none !important;
         padding: 15 !important;
         margin: 0 !important;
+      }
+      #print-area .print-signature-block {
+        display: flex !important;
+        justify-content: flex-end !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        visibility: visible !important;
+      }
+      #print-area .print-signature-box {
+        display: block !important;
+        visibility: visible !important;
+        color: #000000 !important;
       }
       table.official-table {
         width: 100% !important;
@@ -168,7 +190,7 @@
   </div>
 
   <!-- TOAST NOTIFICATION SYSTEM -->
-  <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print">
+  <div class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print">
     <template x-for="toast in toasts" :key="toast.id">
       <div x-show="toast.visible"
            x-transition:enter="transition ease-out duration-300"
@@ -204,545 +226,934 @@
   </div>
 
   <!-- SYNC LOADING OVERLAY -->
-  <div x-show="isLoading" class="fixed inset-0 bg-policeNavy/70 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white no-print">
+  <div x-show="isLoading" class="fixed inset-0 bg-policeNavy/70 backdrop-blur-sm z-[75] flex flex-col items-center justify-center text-white no-print">
     <div class="w-14 h-14 border-4 border-policeGold border-t-transparent rounded-full animate-spin mb-4"></div>
-    <p class="text-lg font-semibold tracking-wide text-policeGold">তথ্য আপডেট হচ্ছে...</p>
+    <p class="text-lg font-semibold tracking-wide text-policeGold">অনুরোধ প্রক্রিয়াধীন...</p>
     <p class="text-xs text-slate-300 mt-1">অনুগ্রহ করে অপেক্ষা করুন</p>
   </div>
 
-  <!-- TOP BANGLADESH POLICE INSPIRED HEADER -->
-  <header class="bg-policeNavy text-white border-b-4 border-policeGold shadow-lg sticky top-0 z-40 no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Bangladesh Police Crest / Shield SVG -->
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-policeNavyLight border-2 border-policeGold flex items-center justify-center shadow-inner shrink-0">
-          <svg class="w-7 h-7 sm:w-8 sm:h-8 text-policeGold" viewBox="0 0 24 24" fill="currentColor">
+  <!-- ========================================================= -->
+  <!-- PREMIUM BANGLADESH POLICE LOGIN & SIGNUP PORTAL           -->
+  <!-- ========================================================= -->
+  <div x-show="!isAuthenticated"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       class="min-h-screen w-full bg-gradient-to-br from-policeNavy via-policeNavyLight to-[#071120] flex flex-col items-center justify-center p-4 relative overflow-hidden no-print">
+    
+    <!-- Subtle Decorative Background Glow -->
+    <div class="absolute -top-24 -left-24 w-72 h-72 bg-policeGold/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Main Auth Card -->
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-policeGold/70 overflow-hidden relative z-10">
+      <!-- Top Police Header Banner -->
+      <div class="bg-policeNavy text-white px-6 py-6 text-center border-b-4 border-policeGold relative">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-policeNavyLight border-2 border-policeGold flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-10 h-10 text-policeGold" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4.5l1.45 2.94 3.24.47-2.35 2.29.55 3.23L12 12.9l-2.89 1.53.55-3.23-2.35-2.29 3.24-.47L12 5.5z"/>
           </svg>
         </div>
+        <span class="px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-policeGold text-policeNavy rounded-full">বাংলাদেশ পুলিশ</span>
+        <h1 class="text-lg sm:text-xl font-bold text-white mt-2 leading-snug">ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h1>
+        <p class="text-xs text-policeGold/90 mt-0.5 font-medium">জনবল ও দৈনিক রিপোর্ট ম্যানেজমেন্ট সিস্টেম</p>
+      </div>
+
+      <!-- Mode Switch Tabs: লগইন / সাইন আপ -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 mb-0 rounded-xl border border-slate-200">
+        <button type="button"
+                @click="authMode = 'login'"
+                :class="authMode === 'login' ? 'bg-policeNavy text-policeGold shadow font-bold' : 'text-slate-600 hover:text-policeNavy font-semibold'"
+                class="py-2 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-outlined text-base">login</span>
+          <span>লগইন করুন</span>
+        </button>
+        <button type="button"
+                @click="authMode = 'signup'"
+                :class="authMode === 'signup' ? 'bg-policeNavy text-policeGold shadow font-bold' : 'text-slate-600 hover:text-policeNavy font-semibold'"
+                class="py-2 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <span class="material-symbols-outlined text-base">person_add</span>
+          <span>নতুন সাইন আপ</span>
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form x-show="authMode === 'login'" @submit.prevent="submitLogin()" class="p-6 space-y-4">
         <div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-policeGold text-policeNavy rounded">বাংলাদেশ পুলিশ</span>
-            <span class="text-xs text-slate-300 hidden md:inline">| জনবলের তথ্য</span>
-            <!-- Online / Offline & Pending Sync Indicator -->
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold"
-                  :class="isOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'">
-              <span class="w-1.5 h-1.5 rounded-full" :class="isOnline ? 'bg-emerald-400' : 'bg-amber-400 animate-ping'"></span>
-              <span x-text="isOnline ? 'অনলাইন' : 'অফলাইন'"></span>
-            </span>
-            <span x-show="pendingQueue.length > 0"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-policeGold text-policeNavy"
-                  x-text="'আপডেট হচ্ছে: ' + toBnNum(pendingQueue.length)"></span>
-          </div>
-          <h1 class="text-base sm:text-xl font-bold text-white leading-tight mt-0.5">ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h1>
-        </div>
-      </div>
-
-      <!-- Right Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button @click="manualRefreshAndSync()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs sm:text-sm font-bold shadow transition">
-          <span class="material-symbols-outlined text-base" :class="isLoading ? 'animate-spin' : ''">sync</span>
-          <span x-text="pendingQueue.length > 0 ? 'সিঙ্ক (' + toBnNum(pendingQueue.length) + ')' : 'রিফ্রেশ'"></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- NAVIGATION TABS -->
-    <nav class="bg-policeNavyLight border-t border-slate-700/70">
-      <div class="max-w-7xl mx-auto px-3 sm:px-4 flex overflow-x-auto gap-1 py-1.5">
-        <button @click="activeTab = 'master'"
-                :class="activeTab === 'master' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
-                class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
-          <span class="material-symbols-outlined text-lg">dashboard</span>
-          <span>জনবলের তথ্য</span>
-        </button>
-
-        <button @click="activeTab = 'daily_entry'"
-                :class="activeTab === 'daily_entry' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
-                class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
-          <span class="material-symbols-outlined text-lg">edit_document</span>
-          <span>দৈনিক ডিউটি /ছুটি ও অন্যান্য তথ্য</span>
-        </button>
-
-        <button @click="activeTab = 'saved_reports'"
-                :class="activeTab === 'saved_reports' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
-                class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
-          <span class="material-symbols-outlined text-lg">print</span>
-          <span>দৈনিক রিপোর্ট তালিকা</span>
-          <span class="px-1.5 py-0.5 text-xs rounded-full bg-policeNavy text-policeGold font-bold" x-text="toBnNum(savedReports.length)"></span>
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- MAIN CONTENT CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 no-print">
-
-    <!-- ========================================================= -->
-    <!-- TAB 1: মাস্টার ডাটা ("জনবলের তথ্য ") & ANALYTICS GRAPH      -->
-    <!-- ========================================================= -->
-    <section x-show="activeTab === 'master'" x-transition class="space-y-6">
-      
-      <!-- KPI SUMMARY CARDS -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        <template x-for="(row, idx) in master.rows" :key="idx">
-          <div class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border-t-4 transition hover:shadow-md"
-               :class="idx === master.rows.length - 1 ? 'border-policeGold bg-gradient-to-br from-policeNavy to-policeNavyLight text-white col-span-2 sm:col-span-1' : 'border-policeNavy'">
-            <div class="flex items-start justify-between gap-1">
-              <p class="text-xs font-semibold leading-snug"
-                 :class="idx === master.rows.length - 1 ? 'text-policeGold' : 'text-slate-600'"
-                 x-text="row.values[0]"></p>
-              <span class="material-symbols-outlined text-lg shrink-0"
-                    :class="idx === master.rows.length - 1 ? 'text-policeGold' : 'text-policeNavy'">groups</span>
-            </div>
-            <p class="text-2xl sm:text-3xl font-bold mt-2"
-               :class="idx === master.rows.length - 1 ? 'text-white' : 'text-policeNavy'"
-               x-text="toBnNum(row.values[row.values.length - 1] || '0')"></p>
-            <p class="text-[11px] mt-1"
-               :class="idx === master.rows.length - 1 ? 'text-slate-300' : 'text-slate-400'">সর্বমোট জনবল</p>
-          </div>
-        </template>
-      </div>
-
-      <!-- DASHBOARD DATE-WISE RANK ATTENDANCE, LEAVE & DUTY SUMMARY -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-gradient-to-r from-policeNavy to-policeNavyLight px-4 sm:px-5 py-4 border-b-2 border-policeGold flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span class="material-symbols-outlined text-policeGold">fact_check</span>
-              <span>তারিখ অনুযায়ী র‍্যাংক ভিত্তিক হাজির, ছুটি ও ডিউটির সারসংক্ষেপ</span>
-            </h2>
-            <p class="text-xs text-slate-300 mt-0.5" x-text="dashboardSummaryData.isSavedReport ? 'সংরক্ষিত দৈনিক রিপোর্ট থেকে প্রদর্শিত হচ্ছে (' + formatBnDate(dashboardSummaryDate) + ')' : 'উক্ত তারিখের সংরক্ষিত রিপোর্ট না থাকায় বর্তমান লাইভ হিসাব প্রদর্শিত হচ্ছে (' + formatBnDate(dashboardSummaryDate) + ')'"></p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-white/10 border border-policeGold/50 px-3 py-1.5 rounded-xl">
-              <span class="material-symbols-outlined text-policeGold text-base">event</span>
-              <label class="text-xs font-bold text-policeGold">তারিখ:</label>
-              <input type="date" x-model="dashboardSummaryDate" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none [color-scheme:dark]" />
-            </div>
-            <button @click="dashboardSummaryDate = new Date().toISOString().split('T')[0]" class="px-2.5 py-1.5 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
-              আজকের তারিখ
-            </button>
+          <label class="block text-xs font-bold text-policeNavy mb-1.5">ইউজার নাম (বিপি নাম্বার)</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">badge</span>
+            <input type="text"
+                   x-model="loginForm.username"
+                   required
+                   placeholder="আপনার ইউজার নাম লিখুন"
+                   class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:ring-2 focus:ring-policeGold/40 focus:outline-none text-sm font-semibold text-policeNavy bg-slate-50 focus:bg-white transition" />
           </div>
         </div>
 
-        <!-- Quick Status Pills for Selected Date -->
-        <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-            <span class="text-xs text-slate-500 font-semibold block">মোট কর্মরত জনবল</span>
-            <span class="text-xl sm:text-2xl font-bold text-policeNavy" x-text="toBnNum(dashboardSummaryData.totalForce)"></span>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs">
-            <span class="text-xs text-emerald-700 font-semibold block">সদস্য হাজির</span>
-            <span class="text-xl sm:text-2xl font-bold text-emerald-700" x-text="toBnNum(dashboardSummaryData.memberPresent)"></span>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-xs">
-            <span class="text-xs text-amber-700 font-semibold block">বিভিন্ন ডিউটি ও ছুটি</span>
-            <span class="text-xl sm:text-2xl font-bold text-amber-700" x-text="toBnNum(dashboardSummaryData.totalLeaveAndDuty)"></span>
-          </div>
-          <div class="bg-policeNavy p-3 rounded-xl border border-policeGold shadow-xs">
-            <span class="text-xs text-policeGold font-semibold block">সর্বমোট হাজির</span>
-            <span class="text-xl sm:text-2xl font-bold text-white" x-text="toBnNum(dashboardSummaryData.grandPresent)"></span>
-          </div>
-        </div>
-
-        <!-- Rank-wise Breakdown Table for Selected Date -->
-        <div class="table-responsive-wrapper">
-          <table class="w-full text-xs sm:text-sm text-center border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
-                <template x-for="(head, hIdx) in dashboardSummaryData.headers" :key="hIdx">
-                  <th class="px-2.5 py-2.5 font-bold border-r border-slate-200 whitespace-nowrap"
-                      :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10 min-w-[180px]' : (hIdx === dashboardSummaryData.headers.length - 1 ? 'bg-policeGold/25' : '')"
-                      x-text="head"></th>
-                </template>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              <template x-for="(sRow, sIdx) in dashboardSummaryData.rows" :key="sIdx">
-                <tr :class="{
-                  'bg-blue-50/80 font-bold text-policeNavy': sRow.isLocked,
-                  'bg-emerald-50/90 font-bold text-emerald-900': sRow.isAttendanceRow,
-                  'bg-policeNavy text-white font-bold': sRow.isGrandTotalRow
-                }">
-                  <td class="px-3 py-2 text-left border-r border-slate-200 sticky left-0 z-10 whitespace-nowrap"
-                      :class="{
-                        'bg-blue-50 text-policeNavy': sRow.isLocked,
-                        'bg-emerald-50 text-emerald-900': sRow.isAttendanceRow,
-                        'bg-policeNavy text-policeGold': sRow.isGrandTotalRow,
-                        'bg-white text-policeNavy font-medium': !sRow.isLocked && !sRow.isAttendanceRow && !sRow.isGrandTotalRow
-                      }"
-                      x-text="sRow.label"></td>
-                  <template x-for="(val, vIdx) in sRow.rankValues" :key="vIdx">
-                    <td class="px-2 py-2 border-r border-slate-200 whitespace-nowrap font-bold text-sm"
-                        x-text="sRow.isGrandTotalRow ? '' : toBnNum(formatZeroDash(val))"></td>
-                  </template>
-                  <td class="px-3 py-2 font-extrabold text-sm sm:text-base"
-                      :class="sRow.isGrandTotalRow ? 'bg-policeGold text-policeNavy' : 'bg-slate-50 text-policeNavy'"
-                      x-text="toBnNum(sRow.total)"></td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- MODERN INTERACTIVE CHART SECTION -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
-              <span class="w-2 h-6 bg-policeGold rounded-full inline-block"></span>
-              র‍্যাংক ভিত্তিক জনবল 
-            </h2>
-            <p class="text-xs text-slate-500">অনুমোদিত, বর্তমান কর্মরত, অতিরিক্ত এবং সিসি মূলে কর্মরত জনবলের তুলনামূলক চিত্র</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button @click="chartType = 'bar'; renderMasterChart()"
-                    :class="chartType === 'bar' ? 'bg-policeNavy text-policeGold' : 'bg-slate-100 text-slate-700'"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition">বার চার্ট</button>
-            <button @click="chartType = 'line'; renderMasterChart()"
-                    :class="chartType === 'line' ? 'bg-policeNavy text-policeGold' : 'bg-slate-100 text-slate-700'"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition">লাইন গ্রাফ</button>
-          </div>
-        </div>
-        <div class="h-64 sm:h-80 w-full">
-          <canvas id="masterForceChart"></canvas>
-        </div>
-      </div>
-
-      <!-- MASTER DATA TABLE ("জনবলের তথ্য ") -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-policeNavy px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-policeGold">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">মাস্টার ডাটা: "জনবলের তথ্য "</h2>
-            <p class="text-xs text-slate-300">এখান থেকে তথ্য যুক্ত, এডিট বা ডিলিট করলে তা স্বয়ংক্রিয়ভাবে দৈনিক রিপোর্টে আপডেট হবে</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button @click="openNewRankModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeNavyLight hover:bg-slate-800 text-policeGold border border-policeGold/50 text-xs font-bold transition">
-              <span class="material-symbols-outlined text-base">view_column</span>
-              <span>নতুন পদবী/কলাম</span>
-            </button>
-            <button @click="openMasterModal(null)" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs font-bold shadow transition">
-              <span class="material-symbols-outlined text-base">add_circle</span>
-              <span>নতুন তথ্য যুক্ত করুন</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="table-responsive-wrapper">
-          <table class="w-full text-xs sm:text-sm text-center border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
-                <template x-for="(head, hIdx) in master.headers" :key="hIdx">
-                  <th class="px-3 py-3 font-bold border-r border-slate-200 whitespace-nowrap"
-                      :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10' : (hIdx === master.headers.length - 1 ? 'bg-policeGold/20 text-policeNavy' : '')"
-                      x-text="head"></th>
-                </template>
-                <th class="px-3 py-3 font-bold bg-slate-100 whitespace-nowrap">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              <template x-for="(row, rIdx) in master.rows" :key="rIdx">
-                <tr class="hover:bg-blue-50/50 transition"
-                    :class="String(row.values[0]).includes('সর্বমোট') ? 'bg-policeNavy text-white font-bold hover:bg-policeNavy' : ''">
-                  
-                  <!-- যদি সর্বমোট রো হয় (Merged Cell হুবহু শিট অনুযায়ী) -->
-                  <template x-if="String(row.values[0]).includes('সর্বমোট')">
-                    <td class="px-3 py-3 text-left border-r border-slate-700 sticky left-0 bg-policeNavy z-10" x-text="row.values[0]"></td>
-                  </template>
-                  <template x-if="String(row.values[0]).includes('সর্বমোট')">
-                    <td :colspan="master.headers.length - 2" class="px-3 py-3 text-center text-policeGold border-r border-slate-700">
-                      ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী + নীলফামারী জেলা হতে সিসি মূলে কর্মরত 
-                    </td>
-                  </template>
-                  <template x-if="String(row.values[0]).includes('সর্বমোট')">
-                    <td class="px-3 py-3 text-center bg-policeGold text-policeNavy font-extrabold text-base" x-text="toBnNum(row.values[row.values.length - 1])"></td>
-                  </template>
-
-                  <!-- সাধারণ রো সমূহ -->
-                  <template x-if="!String(row.values[0]).includes('সর্বমোট')">
-                    <template x-for="(cell, cIdx) in row.values" :key="cIdx">
-                      <td class="px-3 py-2.5 border-r border-slate-200 whitespace-nowrap"
-                          :class="cIdx === 0 ? 'text-left font-semibold text-policeNavy sticky left-0 bg-white z-10' : (cIdx === row.values.length - 1 ? 'font-extrabold text-sm sm:text-base bg-amber-50 text-policeNavy' : 'font-bold text-sm sm:text-base text-policeNavy')"
-                          x-text="cIdx === 0 ? cell : toBnNum(cell)"></td>
-                    </template>
-                  </template>
-
-                  <!-- Action Column -->
-                  <td class="px-3 py-2.5 whitespace-nowrap">
-                    <template x-if="!String(row.values[0]).includes('সর্বমোট')">
-                      <div class="flex items-center justify-center gap-1.5">
-                        <button @click="openMasterModal(row)" title="এডিট করুন" class="p-1.5 rounded-lg bg-blue-50 text-policeNavy hover:bg-policeNavy hover:text-policeGold transition">
-                          <span class="material-symbols-outlined text-base">edit</span>
-                        </button>
-                        <button @click="deleteMasterRow(row)" title="ডিলিট করুন" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
-                          <span class="material-symbols-outlined text-base">delete</span>
-                        </button>
-                      </div>
-                    </template>
-                    <template x-if="String(row.values[0]).includes('সর্বমোট')">
-                      <span class="text-[11px] text-policeGold">জন</span>
-                    </template>
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 2: দৈনিক ছুটি ও অন্যান্য তথ্য (DAILY REPORT GENERATOR)  -->
-    <!-- ========================================================= -->
-    <section x-show="activeTab === 'daily_entry'" x-transition class="space-y-6">
-      
-      <!-- CONTROL BAR: DATE PICKER & SAVE -->
-      <div class="bg-white rounded-2xl shadow-sm border-l-4 border-policeGold p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
-            <span class="material-symbols-outlined text-policeGold bg-policeNavy p-1.5 rounded-lg">assignment</span>
-            <span>দৈনিক ডিউটি/ছুটি ও অন্যান্য তথ্য এন্ট্রি এবং রিপোর্ট তৈরি</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-1">
-            "কর্মরত জনবল" সারিটি স্বয়ংক্রিয়ভাবে মাস্টার ডাটার (বর্তমান কর্মরত + নীলফামারী জেলা হতে সিসি মূলে কর্মরত) যোগফল থেকে লক করা আছে।
+          <label class="block text-xs font-bold text-policeNavy mb-1.5">পাসওয়ার্ড</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">lock</span>
+            <input :type="showLoginPass ? 'text' : 'password'"
+                   x-model="loginForm.password"
+                   required
+                   placeholder="আপনার পাসওয়ার্ড লিখুন"
+                   class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:ring-2 focus:ring-policeGold/40 focus:outline-none text-sm font-semibold text-policeNavy bg-slate-50 focus:bg-white transition" />
+            <button type="button" @click="showLoginPass = !showLoginPass" class="absolute right-3 top-2.5 text-slate-400 hover:text-policeNavy">
+              <span class="material-symbols-outlined text-lg" x-text="showLoginPass ? 'visibility_off' : 'visibility'"></span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-sm shadow-lg border border-policeGold/60 flex items-center justify-center gap-2 transition">
+          <span class="material-symbols-outlined text-lg">verified_user</span>
+          <span>লগইন করুন</span>
+        </button>
+
+        <div class="pt-2 text-center border-t border-slate-200">
+          <p class="text-xs text-slate-500">
+            নতুন ইউজার হিসেবে পাসওয়ার্ড সেট করতে চান?
+            <button type="button" @click="authMode = 'signup'" class="text-policeNavy font-bold underline hover:text-amber-600 ml-1">সাইন আপ করুন</button>
           </p>
         </div>
+      </form>
 
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl border border-slate-300">
-            <span class="material-symbols-outlined text-policeNavy text-lg">calendar_month</span>
-            <label class="text-xs font-bold text-policeNavy">রিপোর্টের তারিখ:</label>
-            <input type="date" x-model="reportDate" class="bg-transparent text-xs sm:text-sm font-bold text-policeNavy focus:outline-none" />
+      <!-- SIGNUP STEP 1: USERNAME + NEW PASSWORD SETUP -->
+      <form x-show="authMode === 'signup'" @submit.prevent="initiateNewUserSignup()" class="p-6 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+          <span class="font-bold block mb-0.5">নির্দেশনা:</span>
+          অনুমোদিত <span class="font-bold">user</span> তালিকায় আপনার ইউজার নাম যুক্ত থাকলে এবং পাসওয়ার্ড সেট করা না থাকলে নতুন পাসওয়ার্ড দিয়ে প্রোফাইল সম্পূর্ণ করুন।
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1.5">ইউজার নাম (বিপি নাম্বার)</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">person_search</span>
+            <input type="text"
+                   x-model="signupForm.username"
+                   required
+                   placeholder="অনুমোদিত ইউজার নাম লিখুন"
+                   class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:ring-2 focus:ring-policeGold/40 focus:outline-none text-sm font-semibold text-policeNavy bg-slate-50 focus:bg-white transition" />
           </div>
-
-          <button x-show="editingReportMeta" @click="resetDailyForm()" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
-            নতুন ফর্ম রিসেট
-          </button>
-
-          <button @click="saveDailyReportToSheet()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow-md border border-policeGold transition">
-            <span class="material-symbols-outlined text-lg">save</span>
-            <span x-text="editingReportMeta ? 'রিপোর্ট আপডেট করুন' : 'তারিখ অনুযায়ী সেভ করুন'"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- DAILY ENTRY TABLE -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-policeNavy px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
-          <span class="font-bold text-xs sm:text-sm flex items-center gap-2">
-            <span class="material-symbols-outlined text-policeGold text-base">lock</span>
-            <span>কর্মরত জনবল (লক করা - মাস্টার ডাটা থেকে অটোমেটিক প্রাপ্ত) ও ছুটি/ডিউটি ইনপুট</span>
-          </span>
-          <button @click="addCustomDailyRow()" class="flex items-center gap-1 px-3 py-1 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
-            <span class="material-symbols-outlined text-sm">add</span>
-            <span>নতুন ছুটি/ডিউটির ধরণ যুক্ত করুন</span>
-          </button>
         </div>
 
-        <div class="table-responsive-wrapper">
-          <table class="w-full text-xs sm:text-sm text-center border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
-                <template x-for="(head, hIdx) in dailyForm.headers" :key="hIdx">
-                  <th class="px-2.5 py-3 font-bold border-r border-slate-200 whitespace-nowrap text-xs"
-                      :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10 min-w-[180px]' : (hIdx === dailyForm.headers.length - 1 ? 'bg-policeGold/25' : '')"
-                      x-text="head"></th>
-                </template>
-                <th class="px-2 py-3 font-bold text-xs">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              <template x-for="(dRow, rIdx) in dailyForm.rows" :key="rIdx">
-                <tr :class="{
-                  'bg-blue-50/90 font-bold text-policeNavy': dRow.isLocked,
-                  'bg-amber-50 font-bold text-policeNavy': dRow.isAttendanceRow,
-                  'bg-policeNavy text-white font-bold': dRow.isGrandTotalRow
-                }">
-                  
-                  <!-- Row Label -->
-                  <td class="px-3 py-2 text-left border-r border-slate-200 sticky left-0 z-10 whitespace-nowrap"
-                      :class="{
-                        'bg-blue-50 text-policeNavy': dRow.isLocked,
-                        'bg-amber-50 text-policeNavy': dRow.isAttendanceRow,
-                        'bg-policeNavy text-policeGold': dRow.isGrandTotalRow,
-                        'bg-white text-policeNavy font-medium': !dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow
-                      }">
-                    <div class="flex items-center gap-1.5">
-                      <span x-show="dRow.isLocked" class="material-symbols-outlined text-sm text-policeNavy" title="মাস্টার ডাটা থেকে লক করা">lock</span>
-                      <span x-text="dRow.label"></span>
-                    </div>
-                  </td>
-
-                  <!-- Rank Columns -->
-                  <template x-for="(val, cIdx) in dRow.rankValues" :key="cIdx">
-                    <td class="px-1.5 py-1.5 border-r border-slate-200">
-                      <!-- Locked / Calculated / Grand Total -->
-                      <template x-if="dRow.isLocked || dRow.isAttendanceRow || dRow.isGrandTotalRow">
-                        <span class="inline-block px-2 py-1 font-bold text-sm sm:text-base"
-                              x-text="dRow.isGrandTotalRow ? '' : toBnNum(formatZeroDash(val))"></span>
-                      </template>
-
-                      <!-- Editable Daily Input (Accepts Bengali or English numbers & renders Bengali) -->
-                      <template x-if="!dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow">
-                        <input type="text"
-                               inputmode="numeric"
-                               :value="val === '-' ? '' : toBnNum(val)"
-                               @input="updateDailyCell(rIdx, cIdx, $event.target.value)"
-                               placeholder="-"
-                               class="w-12 text-center py-1 px-1 rounded border border-slate-300 focus:border-policeNavy focus:ring-1 focus:ring-policeGold focus:outline-none text-policeNavy font-bold text-sm sm:text-base bg-white" />
-                      </template>
-                    </td>
-                  </template>
-
-                  <!-- Total Column (মোট) -->
-                  <td class="px-3 py-2 font-extrabold text-sm sm:text-base border-r border-slate-200"
-                      :class="dRow.isGrandTotalRow ? 'bg-policeGold text-policeNavy text-base' : 'bg-slate-50 text-policeNavy'"
-                      x-text="toBnNum(dRow.total)"></td>
-
-                  <!-- Delete custom row button -->
-                  <td class="px-2 py-1.5">
-                    <template x-if="!dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow">
-                      <button @click="removeDailyRow(rIdx)" title="সারি মুছুন" class="p-1 text-red-500 hover:bg-red-50 rounded">
-                        <span class="material-symbols-outlined text-base">delete</span>
-                      </button>
-                    </template>
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- COPY PREVIOUS DATE DATA BUTTON BAR (FORM BOTTOM) -->
-        <div class="bg-blue-50/70 px-4 sm:px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-policeNavy">
-            <span class="font-bold">দ্রুত ডাটা এন্ট্রি সুবিধা:</span>
-            <span class="text-slate-600">ঠিক আগের তারিখের ডিউটি/ছুটি ও অন্যান্য তথ্যগুলো সরাসরি ফর্মে আনতে পাশের বাটনে ক্লিক করুন।</span>
-          </div>
-          <button @click="loadPreviousDateDataIntoForm()"
-                  type="button"
-                  class="flex items-center gap-2 px-4 py-2 rounded-xl bg-policeNavyLight hover:bg-policeNavy text-policeGold font-bold text-xs sm:text-sm shadow border border-policeGold/60 transition">
-            <span class="material-symbols-outlined text-base">history</span>
-            <span>আগের তারিখের তথ্য ফর্মে আনুন</span>
-          </button>
-        </div>
-
-        <!-- SIGNATURE / দাখিলকারী SECTION -->
-        <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-wrap items-start justify-between gap-4">
-          <div class="text-xs text-slate-600 flex-1 min-w-[240px]">
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-              <span class="font-bold text-policeNavy">দাখিলকারী কর্মকর্তার তথ্য :</span>
-              <!-- একাধিক সংরক্ষিত কর্মকর্তা থেকে সিলেক্ট করার অপশন -->
-              <template x-if="savedOfficers.length > 0">
-                <div class="flex items-center gap-1.5">
-                  <select :value="selectedOfficerId"
-                          @change="selectSavedOfficer($event.target.value)"
-                          class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-policeNavy focus:border-policeNavy focus:outline-none">
-                    <option value="">-- সংরক্ষিত কর্মকর্তা নির্বাচন করুন --</option>
-                    <template x-for="off in savedOfficers" :key="off.id">
-                      <option :value="off.id" :selected="off.id === selectedOfficerId" x-text="toBnNum(off.name) + (off.bp ? ' (' + toBnNum(off.bp) + ')' : '')"></option>
-                    </template>
-                  </select>
-                </div>
-              </template>
-            </div>
-
-            <div class="mt-1.5 space-y-1 text-policeNavy font-semibold bg-white p-3 rounded-xl border border-slate-200">
-              <div x-show="signatureLines[0]"><span class="text-slate-500 font-bold">নাম: </span><span x-text="toBnNum(signatureLines[0])"></span></div>
-              <div x-show="signatureLines[1]"><span class="text-slate-500 font-bold">বিপি: </span><span class="font-bold" x-text="toBnNum(signatureLines[1])"></span></div>
-              <div x-show="signatureLines[2]"><span class="text-slate-500 font-bold">পদবী: </span><span x-text="toBnNum(signatureLines[2])"></span></div>
-              <div x-show="signatureLines[3]"><span class="text-slate-500 font-bold">কর্মরত ইউনিট: </span><span x-text="toBnNum(signatureLines[3])"></span></div>
-              <div x-show="!signatureLines || signatureLines.every(s => !s || !s.trim())" class="text-slate-400 italic">কোনো দাখিলকারী কর্মকর্তার তথ্য যুক্ত নেই</div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 self-center">
-            <button @click="openSignatureModal('add')" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-xs font-bold text-policeNavy shadow-sm transition">
-              <span class="material-symbols-outlined text-base">person_add</span>
-              <span>নতুন তথ্য যুক্ত</span>
-            </button>
-            <button @click="openSignatureModal('edit')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-policeNavy text-xs font-bold text-policeNavy shadow-sm transition">
-              <span class="material-symbols-outlined text-base">draw</span>
-              <span>এডিট করুন</span>
-            </button>
-            <button @click="deleteSignatureInfo()" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white text-xs font-bold text-red-600 shadow-sm transition">
-              <span class="material-symbols-outlined text-base">delete</span>
-              <span>ডিলিট</span>
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1.5">নতুন পাসওয়ার্ড সেট করুন</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">key</span>
+            <input :type="showSignupPass ? 'text' : 'password'"
+                   x-model="signupForm.password"
+                   required
+                   placeholder="নতুন পাসওয়ার্ড লিখুন"
+                   class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:ring-2 focus:ring-policeGold/40 focus:outline-none text-sm font-semibold text-policeNavy bg-slate-50 focus:bg-white transition" />
+            <button type="button" @click="showSignupPass = !showSignupPass" class="absolute right-3 top-2.5 text-slate-400 hover:text-policeNavy">
+              <span class="material-symbols-outlined text-lg" x-text="showSignupPass ? 'visibility_off' : 'visibility'"></span>
             </button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 3: দৈনিক রিপোর্ট আর্কাইভ ও প্রিমিয়াম প্রিন্ট প্রিভিউ     -->
-    <!-- ========================================================= -->
-    <section x-show="activeTab === 'saved_reports'" x-transition class="space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1.5">পাসওয়ার্ড নিশ্চিত করুন</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">lock_reset</span>
+            <input :type="showSignupPass ? 'text' : 'password'"
+                   x-model="signupForm.confirmPassword"
+                   required
+                   placeholder="পুনরায় একই পাসওয়ার্ড লিখুন"
+                   class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:ring-2 focus:ring-policeGold/40 focus:outline-none text-sm font-semibold text-policeNavy bg-slate-50 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 rounded-xl bg-policeGold hover:bg-policeGoldDark text-policeNavy font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <span class="material-symbols-outlined text-lg">arrow_forward</span>
+          <span>প্রোফাইল তৈরি করুন</span>
+        </button>
+      </form>
+    </div>
+
+    <p class="text-[11px] text-slate-400 mt-5 text-center">
+      &copy; ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী | বাংলাদেশ পুলিশ
+    </p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP MODAL: NEW USER PROFILE SETUP (সাইন আপ প্রোফাইল)     -->
+  <!-- ========================================================= -->
+  <div x-show="showSignupProfileModal" class="fixed inset-0 bg-policeNavy/80 backdrop-blur-sm z-[70] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border-2 border-policeGold overflow-hidden">
+      <div class="bg-policeNavy text-white px-5 py-4 flex items-center justify-between border-b-2 border-policeGold">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-policeGold">account_circle</span>
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
-              <span class="w-2 h-6 bg-policeGold rounded-full inline-block"></span>
-              সংরক্ষিত দৈনিক রিপোর্টসমূহ 
-            </h2>
-            <p class="text-xs text-slate-500">যে কোনো তারিখের রিপোর্ট প্রিভিউ, প্রিন্ট, হোয়াটসঅ্যাপে শেয়ার, এডিট বা ডিলিট করুন। </p>
+            <h3 class="font-bold text-base"> প্রোফাইল তৈরি করুন</h3>
+            <p class="text-[11px] text-policeGold">প্রোফাইল তৈরি করতে নিচের সম্পূর্ণ তথ্যগুলো পূরণ করুন</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="date" x-model="filterDate" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-policeNavy" />
-            <button x-show="filterDate" @click="filterDate = ''" class="text-xs text-red-600 font-bold underline">সব দেখুন</button>
+        </div>
+        <button type="button" @click="showSignupProfileModal = false" class="text-slate-300 hover:text-white">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form @submit.prevent="submitCompleteUserSignup()" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1">নাম <span class="text-red-500">*</span></label>
+          <input type="text" x-model="signupProfileForm.name" required placeholder="পূর্ণ নাম লিখুন"
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1">বিপি নাম্বার (ইউজার নাম থেকে অটোমেটিক প্রাপ্ত)</label>
+          <input type="text" x-model="signupProfileForm.bpNumber" readonly
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-100 text-sm font-bold text-policeNavy cursor-not-allowed" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">পদবী <span class="text-red-500">*</span></label>
+            <input type="text" x-model="signupProfileForm.designation" required placeholder="যেমন: কনস্টেবল/ এসআই (নিরস্ত্র)"
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">মোবাইল নাম্বার <span class="text-red-500">*</span></label>
+            <input type="text" x-model="signupProfileForm.mobileNumber" required placeholder="যেমন: 017XXXXXXXX"
+                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <template x-for="rpt in filteredReports" :key="rpt.reportId">
-            <div class="border border-slate-200 rounded-xl p-4 hover:border-policeNavy hover:shadow-md transition bg-slate-50/50 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-policeNavy text-policeGold text-xs font-bold" x-text="'তারিখ: ' + formatBnDate(rpt.reportDate)"></span>
-                  <span class="text-[11px] text-slate-500 font-medium" x-text="rpt.pendingSync ? 'অফলাইন' : rpt.sheetName"></span>
-                </div>
-                <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div class="bg-white p-2 rounded border border-slate-200">
-                    <span class="text-slate-500 block">সর্বমোট কর্মরত</span>
-                    <span class="font-bold text-policeNavy text-sm" x-text="toBnNum(getReportGrandForce(rpt))"></span>
-                  </div>
-                  <div class="bg-white p-2 rounded border border-slate-200">
-                    <span class="text-slate-500 block">সর্বমোট হাজির</span>
-                    <span class="font-bold text-emerald-700 text-sm" x-text="toBnNum(getReportGrandAttendance(rpt))"></span>
-                  </div>
-                </div>
-              </div>
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1">ইউনিটের নাম <span class="text-red-500">*</span></label>
+          <input type="text" x-model="signupProfileForm.unitName" required placeholder="ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী"
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy" />
+        </div>
 
-              <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-1.5">
-                <button @click="previewAndPrintReport(rpt)" class="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-policeNavy text-policeGold hover:bg-policeNavyLight text-xs font-bold transition">
-                  <span class="material-symbols-outlined text-sm">print</span>
-                  <span>প্রিন্ট</span>
-                </button>
-                <button @click="shareReportOnWhatsApp(rpt)" title="হোয়াটসঅ্যাপে শেয়ার করুন" class="p-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center justify-center">
-                  <span class="material-symbols-outlined text-base">share</span>
-                </button>
-                <button @click="loadReportForEdit(rpt)" title="এডিট করুন" class="p-2 rounded-lg bg-amber-100 text-policeNavy hover:bg-policeGold transition">
-                  <span class="material-symbols-outlined text-base">edit</span>
-                </button>
-                <button @click="deleteSavedReport(rpt)" title="ডিলিট করুন" class="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition">
-                  <span class="material-symbols-outlined text-base">delete</span>
-                </button>
+        <div>
+          <label class="block text-xs font-bold text-policeNavy mb-1">ইউনিটে যোগদানের তারিখ <span class="text-red-500">*</span></label>
+          <input type="date" x-model="signupProfileForm.joiningDate" required
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-bold text-policeNavy" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+          <button type="button" @click="showSignupProfileModal = false" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">বাতিল</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold text-xs sm:text-sm font-bold shadow-lg border border-policeGold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            <span>সাইন আপ সম্পূর্ণ ও প্রবেশ করুন</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN AUTHENTICATED APPLICATION SHELL                      -->
+  <!-- ========================================================= -->
+  <div x-show="isAuthenticated" class="min-h-screen flex flex-col">
+
+    <!-- TOP BANGLADESH POLICE INSPIRED HEADER -->
+    <header class="bg-policeNavy text-white border-b-4 border-policeGold shadow-lg sticky top-0 z-40 no-print">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Bangladesh Police Crest / Shield SVG -->
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-policeNavyLight border-2 border-policeGold flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-policeGold" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4.5l1.45 2.94 3.24.47-2.35 2.29.55 3.23L12 12.9l-2.89 1.53.55-3.23-2.35-2.29 3.24-.47L12 5.5z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-policeGold text-policeNavy rounded">বাংলাদেশ পুলিশ</span>
+              <span class="text-xs text-slate-300 hidden md:inline">| জনবলের তথ্য</span>
+              <!-- Online / Offline & Pending Sync Indicator -->
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold"
+                    :class="isOnline ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'">
+                <span class="w-1.5 h-1.5 rounded-full" :class="isOnline ? 'bg-emerald-400' : 'bg-amber-400 animate-ping'"></span>
+                <span x-text="isOnline ? 'অনলাইন' : 'অফলাইন'"></span>
+              </span>
+              <span x-show="pendingQueue.length > 0"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-policeGold text-policeNavy"
+                    x-text="'আপডেট হচ্ছে: ' + toBnNum(pendingQueue.length)"></span>
+            </div>
+            <h1 class="text-base sm:text-xl font-bold text-white leading-tight mt-0.5">ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h1>
+          </div>
+        </div>
+
+        <!-- Right Action Buttons: User Profile Badge + Refresh + Logout -->
+        <div class="flex items-center gap-2">
+          <!-- Logged-in User Profile Quick Trigger -->
+          <button @click="openCurrentUserProfileModal()"
+                  class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-policeNavyLight hover:bg-white/15 border border-policeGold/60 text-left transition">
+            <div class="w-7 h-7 rounded-full bg-policeGold text-policeNavy flex items-center justify-center font-extrabold text-xs shrink-0">
+              <span class="material-symbols-outlined text-base">person</span>
+            </div>
+            <div class="hidden sm:block leading-tight">
+              <div class="text-xs font-bold text-white truncate max-w-[130px]" x-text="currentUser?.name || currentUser?.username || 'ইউজার'"></div>
+              <div class="text-[10px] text-policeGold font-semibold truncate max-w-[130px]" x-text="currentUser?.designation || toBnNum(currentUser?.bpNumber || '')"></div>
+            </div>
+          </button>
+
+          <button @click="manualRefreshAndSync()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs sm:text-sm font-bold shadow transition">
+            <span class="material-symbols-outlined text-base" :class="isLoading ? 'animate-spin' : ''">sync</span>
+            <span class="hidden sm:inline" x-text="pendingQueue.length > 0 ? 'আপডেট (' + toBnNum(pendingQueue.length) + ')' : 'রিফ্রেশ'"></span>
+          </button>
+
+          <button @click="logoutUser()" title="লগআউট করুন" class="flex items-center gap-1 px-2.5 py-2 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold shadow transition">
+            <span class="material-symbols-outlined text-base">logout</span>
+            <span class="hidden md:inline">লগ-আউট</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="bg-policeNavyLight border-t border-slate-700/70">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 flex overflow-x-auto gap-1 py-1.5">
+          <button @click="activeTab = 'master'"
+                  :class="activeTab === 'master' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span>জনবলের তথ্য</span>
+          </button>
+
+          <button @click="activeTab = 'daily_entry'"
+                  :class="activeTab === 'daily_entry' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+            <span class="material-symbols-outlined text-lg">edit_document</span>
+            <span>দৈনিক রিপোর্ট তৈরি করুন!</span>
+          </button>
+
+          <button @click="activeTab = 'saved_reports'"
+                  :class="activeTab === 'saved_reports' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+            <span class="material-symbols-outlined text-lg">print</span>
+            <span>রিপোর্ট তালিকা</span>
+            <span class="px-1.5 py-0.5 text-xs rounded-full bg-policeNavy text-policeGold font-bold" x-text="toBnNum(savedReports.length)"></span>
+          </button>
+
+          <button @click="openUserProfileModal()"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap text-policeGold hover:bg-white/10 transition ml-auto">
+            <span class="material-symbols-outlined text-lg">account_box</span>
+            <span x-text="currentUser?.username || 'ইউজার'"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 no-print">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: মাস্টার ডাটা ("জনবলের তথ্য ") & ANALYTICS GRAPH      -->
+      <!-- ========================================================= -->
+      <section x-show="activeTab === 'master'" x-transition class="space-y-6">
+        
+        <!-- KPI SUMMARY CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <template x-for="(row, idx) in master.rows" :key="idx">
+            <div class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border-t-4 transition hover:shadow-md"
+                 :class="idx === master.rows.length - 1 ? 'border-policeGold bg-gradient-to-br from-policeNavy to-policeNavyLight text-white col-span-2 sm:col-span-1' : 'border-policeNavy'">
+              <div class="flex items-start justify-between gap-1">
+                <p class="text-xs font-semibold leading-snug"
+                   :class="idx === master.rows.length - 1 ? 'text-policeGold' : 'text-slate-600'"
+                   x-text="row.values[0]"></p>
+                <span class="material-symbols-outlined text-lg shrink-0"
+                      :class="idx === master.rows.length - 1 ? 'text-policeGold' : 'text-policeNavy'">groups</span>
               </div>
+              <p class="text-2xl sm:text-3xl font-bold mt-2"
+                 :class="idx === master.rows.length - 1 ? 'text-white' : 'text-policeNavy'"
+                 x-text="toBnNum(row.values[row.values.length - 1] || '0')"></p>
+              <p class="text-[11px] mt-1"
+                 :class="idx === master.rows.length - 1 ? 'text-slate-300' : 'text-slate-400'">সর্বমোট জনবল</p>
             </div>
           </template>
         </div>
 
-        <div x-show="filteredReports.length === 0" class="text-center py-12 text-slate-400">
-          <span class="material-symbols-outlined text-5xl mb-2">folder_open</span>
-          <p class="text-sm font-medium">এখনো কোনো সংরক্ষিত দৈনিক রিপোর্ট পাওয়া যায়নি।</p>
+        <!-- DASHBOARD DATE-WISE RANK ATTENDANCE, LEAVE & DUTY SUMMARY -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-policeNavy to-policeNavyLight px-4 sm:px-5 py-4 border-b-2 border-policeGold flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-policeGold">fact_check</span>
+                <span>তারিখ অনুযায়ী র‍্যাংক ভিত্তিক হাজির, ছুটি ও ডিউটির সারসংক্ষেপ</span>
+              </h2>
+              <p class="text-xs text-slate-300 mt-0.5" x-text="dashboardSummaryData.isSavedReport ? 'সংরক্ষিত দৈনিক রিপোর্ট থেকে প্রদর্শিত হচ্ছে (' + formatBnDate(dashboardSummaryDate) + ')' : 'উক্ত তারিখের সংরক্ষিত রিপোর্ট না থাকায় বর্তমান লাইভ হিসাব প্রদর্শিত হচ্ছে (' + formatBnDate(dashboardSummaryDate) + ')'"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-white/10 border border-policeGold/50 px-3 py-1.5 rounded-xl">
+                <span class="material-symbols-outlined text-policeGold text-base">event</span>
+                <label class="text-xs font-bold text-policeGold">তারিখ:</label>
+                <input type="date" x-model="dashboardSummaryDate" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none [color-scheme:dark]" />
+              </div>
+              <button @click="dashboardSummaryDate = getTodayLocalDateStr()" class="px-2.5 py-1.5 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
+                আজকের তারিখ
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Status Pills for Selected Date -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+              <span class="text-xs text-slate-500 font-semibold block">মোট কর্মরত জনবল</span>
+              <span class="text-xl sm:text-2xl font-bold text-policeNavy" x-text="toBnNum(dashboardSummaryData.totalForce)"></span>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs">
+              <span class="text-xs text-emerald-700 font-semibold block">সদস্য হাজির</span>
+              <span class="text-xl sm:text-2xl font-bold text-emerald-700" x-text="toBnNum(dashboardSummaryData.memberPresent)"></span>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-xs">
+              <span class="text-xs text-amber-700 font-semibold block">বিভিন্ন ডিউটি ও ছুটি</span>
+              <span class="text-xl sm:text-2xl font-bold text-amber-700" x-text="toBnNum(dashboardSummaryData.totalLeaveAndDuty)"></span>
+            </div>
+            <div class="bg-policeNavy p-3 rounded-xl border border-policeGold shadow-xs">
+              <span class="text-xs text-policeGold font-semibold block">সর্বমোট হাজির</span>
+              <span class="text-xl sm:text-2xl font-bold text-white" x-text="toBnNum(dashboardSummaryData.grandPresent)"></span>
+            </div>
+          </div>
+
+          <!-- Rank-wise Breakdown Table for Selected Date -->
+          <div class="table-responsive-wrapper">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
+                  <template x-for="(head, hIdx) in dashboardSummaryData.headers" :key="hIdx">
+                    <th class="px-2.5 py-2.5 font-bold border-r border-slate-200 whitespace-nowrap"
+                        :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10 min-w-[180px]' : (hIdx === dashboardSummaryData.headers.length - 1 ? 'bg-policeGold/25' : '')"
+                        x-text="head"></th>
+                  </template>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <template x-for="(sRow, sIdx) in dashboardSummaryData.rows" :key="sIdx">
+                  <tr :class="{
+                    'bg-blue-50/80 font-bold text-policeNavy': sRow.isLocked,
+                    'bg-emerald-50/90 font-bold text-emerald-900': sRow.isAttendanceRow,
+                    'bg-policeNavy text-white font-bold': sRow.isGrandTotalRow
+                  }">
+                    <td class="px-3 py-2 text-left border-r border-slate-200 sticky left-0 z-10 whitespace-nowrap"
+                        :class="{
+                          'bg-blue-50 text-policeNavy': sRow.isLocked,
+                          'bg-emerald-50 text-emerald-900': sRow.isAttendanceRow,
+                          'bg-policeNavy text-policeGold': sRow.isGrandTotalRow,
+                          'bg-white text-policeNavy font-medium': !sRow.isLocked && !sRow.isAttendanceRow && !sRow.isGrandTotalRow
+                        }"
+                        x-text="sRow.label"></td>
+                    <template x-for="(val, vIdx) in sRow.rankValues" :key="vIdx">
+                      <td class="px-2 py-2 border-r border-slate-200 whitespace-nowrap font-bold text-sm"
+                          x-text="sRow.isGrandTotalRow ? '' : toBnNum(formatZeroDash(val))"></td>
+                    </template>
+                    <td class="px-3 py-2 font-extrabold text-sm sm:text-base"
+                        :class="sRow.isGrandTotalRow ? 'bg-policeGold text-policeNavy' : 'bg-slate-50 text-policeNavy'"
+                        x-text="toBnNum(sRow.total)"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MODERN INTERACTIVE CHART SECTION -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
+                <span class="w-2 h-6 bg-policeGold rounded-full inline-block"></span>
+                র‍্যাংক ভিত্তিক জনবল 
+              </h2>
+              <p class="text-xs text-slate-500">অনুমোদিত, বর্তমান কর্মরত, অতিরিক্ত এবং সিসি মূলে কর্মরত জনবলের তুলনামূলক চিত্র</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button @click="chartType = 'bar'; renderMasterChart()"
+                      :class="chartType === 'bar' ? 'bg-policeNavy text-policeGold' : 'bg-slate-100 text-slate-700'"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold transition">বার চার্ট</button>
+              <button @click="chartType = 'line'; renderMasterChart()"
+                      :class="chartType === 'line' ? 'bg-policeNavy text-policeGold' : 'bg-slate-100 text-slate-700'"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold transition">লাইন গ্রাফ</button>
+            </div>
+          </div>
+          <div class="h-64 sm:h-80 w-full">
+            <canvas id="masterForceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- MASTER DATA TABLE ("জনবলের তথ্য ") -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-policeNavy px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-policeGold">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">"জনবলের তথ্য "</h2>
+              <p class="text-xs text-slate-300">এখান থেকে তথ্য যুক্ত, এডিট বা ডিলিট করলে তা স্বয়ংক্রিয়ভাবে দৈনিক রিপোর্টে আপডেট হবে</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button @click="openNewRankModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeNavyLight hover:bg-slate-800 text-policeGold border border-policeGold/50 text-xs font-bold transition">
+                <span class="material-symbols-outlined text-base">view_column</span>
+                <span>নতুন পদবী/কলাম তৈরি করুন</span>
+              </button>
+              <button @click="openMasterModal(null)" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs font-bold shadow transition">
+                <span class="material-symbols-outlined text-base">add_circle</span>
+                <span>নতুন তথ্য যুক্ত করুন</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive-wrapper">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
+                  <template x-for="(head, hIdx) in master.headers" :key="hIdx">
+                    <th class="px-3 py-3 font-bold border-r border-slate-200 whitespace-nowrap"
+                        :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10' : (hIdx === master.headers.length - 1 ? 'bg-policeGold/20 text-policeNavy' : '')"
+                        x-text="head"></th>
+                  </template>
+                  <th class="px-3 py-3 font-bold bg-slate-100 whitespace-nowrap">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <template x-for="(row, rIdx) in master.rows" :key="rIdx">
+                  <tr class="hover:bg-blue-50/50 transition"
+                      :class="String(row.values[0]).includes('সর্বমোট') ? 'bg-policeNavy text-white font-bold hover:bg-policeNavy' : ''">
+                    
+                    <!-- যদি সর্বমোট রো হয় (Merged Cell হুবহু শিট অনুযায়ী) -->
+                    <template x-if="String(row.values[0]).includes('সর্বমোট')">
+                      <td class="px-3 py-3 text-left border-r border-slate-700 sticky left-0 bg-policeNavy z-10" x-text="row.values[0]"></td>
+                    </template>
+                    <template x-if="String(row.values[0]).includes('সর্বমোট')">
+                      <td :colspan="master.headers.length - 2" class="px-3 py-3 text-center text-policeGold border-r border-slate-700">
+                        ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী + নীলফামারী জেলা হতে সিসি মূলে কর্মরত 
+                      </td>
+                    </template>
+                    <template x-if="String(row.values[0]).includes('সর্বমোট')">
+                      <td class="px-3 py-3 text-center bg-policeGold text-policeNavy font-extrabold text-base" x-text="toBnNum(row.values[row.values.length - 1])"></td>
+                    </template>
+
+                    <!-- সাধারণ রো সমূহ -->
+                    <template x-if="!String(row.values[0]).includes('সর্বমোট')">
+                      <template x-for="(cell, cIdx) in row.values" :key="cIdx">
+                        <td class="px-3 py-2.5 border-r border-slate-200 whitespace-nowrap"
+                            :class="cIdx === 0 ? 'text-left font-semibold text-policeNavy sticky left-0 bg-white z-10' : (cIdx === row.values.length - 1 ? 'font-extrabold text-sm sm:text-base bg-amber-50 text-policeNavy' : 'font-bold text-sm sm:text-base text-policeNavy')"
+                            x-text="cIdx === 0 ? cell : toBnNum(cell)"></td>
+                      </template>
+                    </template>
+
+                    <!-- Action Column -->
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <template x-if="!String(row.values[0]).includes('সর্বমোট')">
+                        <div class="flex items-center justify-center gap-1.5">
+                          <button @click="openMasterModal(row)" title="এডিট করুন" class="p-1.5 rounded-lg bg-blue-50 text-policeNavy hover:bg-policeNavy hover:text-policeGold transition">
+                            <span class="material-symbols-outlined text-base">edit</span>
+                          </button>
+                          <button @click="deleteMasterRow(row)" title="ডিলিট করুন" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                          </button>
+                        </div>
+                      </template>
+                      <template x-if="String(row.values[0]).includes('সর্বমোট')">
+                        <span class="text-[11px] text-policeGold">জন</span>
+                      </template>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: দৈনিক ছুটি ও অন্যান্য তথ্য (DAILY REPORT GENERATOR)  -->
+      <!-- ========================================================= -->
+      <section x-show="activeTab === 'daily_entry'" x-transition class="space-y-6">
+        
+        <!-- CONTROL BAR: DATE PICKER & SAVE -->
+        <div class="bg-white rounded-2xl shadow-sm border-l-4 border-policeGold p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
+              <span class="material-symbols-outlined text-policeGold bg-policeNavy p-1.5 rounded-lg">assignment</span>
+              <span>দৈনিক রিপোর্ট তৈরি করুন!</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              "কর্মরত জনবল" সারিটি স্বয়ংক্রিয়ভাবে (বর্তমান কর্মরত + নীলফামারী জেলা হতে সিসি মূলে কর্মরত) যোগফল থেকে লক করা আছে।
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl border border-slate-300">
+              <span class="material-symbols-outlined text-policeNavy text-lg">calendar_month</span>
+              <label class="text-xs font-bold text-policeNavy">রিপোর্টের তারিখ:</label>
+              <input type="date" x-model="reportDate" class="bg-transparent text-xs sm:text-sm font-bold text-policeNavy focus:outline-none" />
+            </div>
+            <div class="text-[11px] text-slate-600 px-2 py-1 bg-slate-50 rounded-lg border border-slate-200" x-text="'রিপোর্ট প্রস্তুতকারী: ' + (currentUser?.username || currentUser?.name || 'তথ্য নেই')"></div>
+
+            <button x-show="editingReportMeta" @click="resetDailyForm()" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+              নতুন ফর্ম রিসেট
+            </button>
+
+            <button @click="saveDailyReportToSheet()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow-md border border-policeGold transition">
+              <span class="material-symbols-outlined text-lg">save</span>
+              <span x-text="editingReportMeta ? 'রিপোর্ট আপডেট করুন' : 'তারিখ অনুযায়ী সেভ করুন'"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DAILY ENTRY TABLE -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-policeNavy px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
+            <span class="font-bold text-xs sm:text-sm flex items-center gap-2">
+              <span class="material-symbols-outlined text-policeGold text-base">lock</span>
+              <span>কর্মরত জনবল (লক করা) - জনবলের তথ্য থেকে অটোমেটিক প্রাপ্ত এবং ছুটি/ডিউটি ও অন্যান্য তথ্য দিন!</span>
+            </span>
+            <button @click="addCustomDailyRow()" class="flex items-center gap-1 px-3 py-1 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
+              <span class="material-symbols-outlined text-sm">add</span>
+              <span>নতুন ছুটি/ডিউটি এবং অন্যান্য তথ্যের ধরণ যুক্ত করুন</span>
+            </button>
+          </div>
+
+          <div class="table-responsive-wrapper">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-policeNavy border-b-2 border-policeNavy">
+                  <template x-for="(head, hIdx) in dailyForm.headers" :key="hIdx">
+                    <th class="px-2.5 py-3 font-bold border-r border-slate-200 whitespace-nowrap text-xs"
+                        :class="hIdx === 0 ? 'text-left sticky left-0 bg-slate-100 z-10 min-w-[180px]' : (hIdx === dailyForm.headers.length - 1 ? 'bg-policeGold/25' : '')"
+                        x-text="head"></th>
+                  </template>
+                  <th class="px-2 py-3 font-bold text-xs">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <template x-for="(dRow, rIdx) in dailyForm.rows" :key="rIdx">
+                  <tr :class="{
+                    'bg-blue-50/90 font-bold text-policeNavy': dRow.isLocked,
+                    'bg-amber-50 font-bold text-policeNavy': dRow.isAttendanceRow,
+                    'bg-emerald-950 text-white font-bold': dRow.isGrandTotalRow
+                  }">
+                    
+                    <!-- Row Label -->
+                    <td class="px-3 py-2 text-left border-r border-slate-200 sticky left-0 z-10 whitespace-nowrap"
+                        :class="{
+                          'bg-blue-50 text-policeNavy': dRow.isLocked,
+                          'bg-amber-50 text-policeNavy': dRow.isAttendanceRow,
+                          'bg-emerald-950 text-white': dRow.isGrandTotalRow,
+                          'bg-white text-policeNavy font-medium': !dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow
+                        }">
+                      <div class="flex items-center gap-1.5">
+                        <span x-show="dRow.isLocked" class="material-symbols-outlined text-sm text-policeNavy" title="মাস্টার ডাটা থেকে লক করা">lock</span>
+                        <span x-text="dRow.label"></span>
+                      </div>
+                    </td>
+
+                    <!-- Rank Columns -->
+                    <template x-for="(val, cIdx) in dRow.rankValues" :key="cIdx">
+                      <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <!-- Locked / Calculated / Grand Total -->
+                        <template x-if="dRow.isLocked || dRow.isAttendanceRow || dRow.isGrandTotalRow">
+                          <span class="inline-block px-2 py-1 font-bold text-sm sm:text-base"
+                                x-text="dRow.isGrandTotalRow ? '' : toBnNum(formatZeroDash(val))"></span>
+                        </template>
+
+                        <!-- Editable Daily Input (Accepts Bengali or English numbers & renders Bengali) -->
+                        <template x-if="!dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow">
+                          <input type="text"
+                                 inputmode="numeric"
+                                 :value="val === '-' ? '' : toBnNum(val)"
+                                 @input="updateDailyCell(rIdx, cIdx, $event.target.value)"
+                                 placeholder="-"
+                                 class="w-12 text-center py-1 px-1 rounded border border-slate-300 focus:border-policeNavy focus:ring-1 focus:ring-policeGold focus:outline-none text-policeNavy font-bold text-sm sm:text-base bg-white" />
+                        </template>
+                      </td>
+                    </template>
+
+                    <!-- Total Column (মোট) -->
+                    <td class="px-3 py-2 font-extrabold text-sm sm:text-base border-r border-slate-200"
+                        :class="dRow.isGrandTotalRow ? 'bg-emerald-100 text-emerald-950 text-base' : 'bg-slate-50 text-policeNavy'">
+                      <span x-text="toBnNum(dRow.total)"></span>
+                      <div x-show="dRow.isGrandTotalRow" class="mt-1 pt-1 border-t border-emerald-300 text-[10px] sm:text-xs font-bold text-rose-800 whitespace-nowrap"
+                           x-text="'সর্বমোট ছুটিতে : ' + toBnNum(getLeaveTotal()) + ' জন'"></div>
+                    </td>
+
+                    <!-- Delete custom row button -->
+                    <td class="px-2 py-1.5">
+                      <template x-if="!dRow.isLocked && !dRow.isAttendanceRow && !dRow.isGrandTotalRow">
+                        <button @click="removeDailyRow(rIdx)" title="সারি মুছুন" class="p-1 text-red-500 hover:bg-red-50 rounded">
+                          <span class="material-symbols-outlined text-base">delete</span>
+                        </button>
+                      </template>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- COPY PREVIOUS DATE DATA BUTTON BAR (FORM BOTTOM) -->
+          <div class="bg-blue-50/70 px-4 sm:px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-policeNavy">
+              <span class="font-bold">দ্রুত ডাটা এন্ট্রি সুবিধা:</span>
+              <span class="text-slate-600">ঠিক আগের তারিখের ডিউটি/ছুটি ও অন্যান্য তথ্যগুলো সরাসরি ফর্মে আনতে পাশের বাটনে ক্লিক করুন।</span>
+            </div>
+            <button @click="loadPreviousDateDataIntoForm()"
+                    type="button"
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl bg-policeNavyLight hover:bg-policeNavy text-policeGold font-bold text-xs sm:text-sm shadow border border-policeGold/60 transition">
+              <span class="material-symbols-outlined text-base">history</span>
+              <span>আগের তারিখের তথ্য ফর্মে আনুন</span>
+            </button>
+          </div>
+
+          <!-- SIGNATURE / দাখিলকারী SECTION -->
+          <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-wrap items-start justify-between gap-4">
+            <div class="text-xs text-slate-600 flex-1 min-w-[240px]">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="font-bold text-policeNavy">দাখিলকারী কর্মকর্তার তথ্য :</span>
+                <!-- শুধুমাত্র Google Sheets-এ থাকা সংরক্ষিত কর্মকর্তা থেকে সিলেক্ট করার অপশন -->
+                <template x-if="savedOfficers.length > 0">
+                  <div class="flex items-center gap-1.5">
+                    <select :value="selectedOfficerId"
+                            @change="selectSavedOfficer($event.target.value)"
+                            class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-policeNavy focus:border-policeNavy focus:outline-none">
+                      <option value="">--দাখিলকারী কর্মকর্তা নির্বাচন করুন --</option>
+                      <template x-for="off in savedOfficers" :key="off.id">
+                        <option :value="off.id" :selected="off.id === selectedOfficerId" x-text="toBnNum(off.name) + (off.bp ? ' (' + toBnNum(off.bp) + ')' : '')"></option>
+                      </template>
+                    </select>
+                    <button type="button" @click="clearSubmitterInfo()" class="px-2 py-1 rounded bg-red-50 border border-red-200 text-red-600 text-[11px] font-bold hover:bg-red-600 hover:text-white">আগের তথ্য মুছুন</button>
+                  </div>
+                </template>
+              </div>
+
+              <div class="mt-1.5 space-y-1 text-policeNavy font-semibold bg-white p-3 rounded-xl border border-slate-200">
+                <div x-show="signatureLines[0]"><span class="text-slate-500 font-bold">নাম: </span><span x-text="toBnNum(signatureLines[0])"></span></div>
+                <div x-show="signatureLines[1]"><span class="text-slate-500 font-bold">বিপি: </span><span class="font-bold" x-text="toBnNum(signatureLines[1])"></span></div>
+                <div x-show="signatureLines[2]"><span class="text-slate-500 font-bold">পদবী: </span><span x-text="toBnNum(signatureLines[2])"></span></div>
+                <div x-show="signatureLines[3]"><span class="text-slate-500 font-bold">কর্মরত ইউনিট: </span><span x-text="toBnNum(signatureLines[3])"></span></div>
+                <div x-show="!signatureLines || signatureLines.every(s => !s || !s.trim())" class="text-slate-400 italic">সার্ভারে-এ কোনো দাখিলকারী কর্মকর্তার তথ্য নেই</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 self-center">
+              <button @click="openSignatureModal('add')" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-xs font-bold text-policeNavy shadow-sm transition">
+                <span class="material-symbols-outlined text-base">person_add</span>
+                <span>নতুন তথ্য যুক্ত</span>
+              </button>
+              <button @click="openSignatureModal('edit')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-policeNavy text-xs font-bold text-policeNavy shadow-sm transition">
+                <span class="material-symbols-outlined text-base">draw</span>
+                <span>এডিট করুন</span>
+              </button>
+              <button @click="deleteSignatureInfo()" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white text-xs font-bold text-red-600 shadow-sm transition">
+                <span class="material-symbols-outlined text-base">delete</span>
+                <span>ডিলিট</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: দৈনিক রিপোর্ট আর্কাইভ ও প্রিমিয়াম প্রিন্ট প্রিভিউ     -->
+      <!-- ========================================================= -->
+      <section x-show="activeTab === 'saved_reports'" x-transition class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-policeNavy flex items-center gap-2">
+                <span class="w-2 h-6 bg-policeGold rounded-full inline-block"></span>
+                সংরক্ষিত দৈনিক রিপোর্টসমূহ 
+              </h2>
+              <p class="text-xs text-slate-500">যে কোনো তারিখের রিপোর্ট প্রিভিউ, প্রিন্ট, হোয়াটসঅ্যাপে শেয়ার, এডিট বা ডিলিট করুন। এবং রিপোর্ট সমূহ দাখিলকারী কর্মকর্তার স্বাক্ষর হওয়ার পর রিপোর্ট টি স্বাক্ষরিত কররতে স্বাক্ষরিত করুন। বিঃদ্রঃ রিপোর্ট স্বাক্ষরিত করার পর আর পরিবর্তন করা যাবে না। ভালভাবে রিপোর্ট চেক করে স্বাক্ষরিত করুন।</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="date" x-model="filterDate" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-policeNavy" />
+              <button x-show="filterDate" @click="filterDate = ''" class="text-xs text-red-600 font-bold underline">সব দেখুন</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <template x-for="rpt in filteredReports" :key="rpt.reportId">
+              <div class="border border-slate-200 rounded-xl p-4 hover:border-policeNavy hover:shadow-md transition bg-slate-50/50 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-policeNavy text-policeGold text-xs font-bold" x-text="'তারিখ: ' + formatBnDate(rpt.reportDate)"></span>
+                    <span class="text-[11px] text-slate-500 font-medium" x-text="rpt.pendingSync ? 'অফলাইন' : rpt.sheetName"></span>
+                  </div>
+                  <div x-show="rpt.snapshot?.createdByUsername || rpt.snapshot?.createdByName" class="mt-2 text-[11px] text-slate-600">
+                    <span class="font-bold">প্রস্তুতকারী:</span>
+                    <span x-text="toBnNum(rpt.snapshot?.createdByName || rpt.snapshot?.createdByUsername || '')"></span>
+                    <span x-show="rpt.snapshot?.createdByUsername && rpt.snapshot?.createdByName" x-text="' (' + rpt.snapshot.createdByUsername + ')'" ></span>
+                  </div>
+                  <div x-show="rpt.snapshot?.signed" class="mt-2 inline-block px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">স্বাক্ষরিত —(রিপোর্ট পরিবর্তন যোগ্য নয়)</div>
+                  <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                      <span class="text-slate-500 block">সর্বমোট কর্মরত</span>
+                      <span class="font-bold text-policeNavy text-sm" x-text="toBnNum(getReportGrandForce(rpt))"></span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                      <span class="text-slate-500 block">সর্বমোট হাজির</span>
+                      <span class="font-bold text-emerald-700 text-sm" x-text="toBnNum(getReportGrandAttendance(rpt))"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-1.5">
+                  <button x-show="!rpt.snapshot?.signed" @click="signSavedReport(rpt)" title="স্বাক্ষরিত হিসেবে চূড়ান্ত করুন" class="px-2 py-2 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-600 hover:text-white text-[11px] font-bold">স্বাক্ষরিত করুন</button>
+                  <button @click="previewAndPrintReport(rpt)" class="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-policeNavy text-policeGold hover:bg-policeNavyLight text-xs font-bold transition">
+                    <span class="material-symbols-outlined text-sm">print</span>
+                    <span>প্রিন্ট</span>
+                  </button>
+                  <button @click="shareReportOnWhatsApp(rpt)" title="হোয়াটসঅ্যাপে শেয়ার করুন" class="p-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base">share</span>
+                  </button>
+                  <button x-show="!rpt.snapshot?.signed" @click="loadReportForEdit(rpt)" title="এডিট করুন" class="p-2 rounded-lg bg-amber-100 text-policeNavy hover:bg-policeGold transition">
+                    <span class="material-symbols-outlined text-base">edit</span>
+                  </button>
+                  <button x-show="!rpt.snapshot?.signed" @click="deleteSavedReport(rpt)" title="ডিলিট করুন" class="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition">
+                    <span class="material-symbols-outlined text-base">delete</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <div x-show="filteredReports.length === 0" class="text-center py-12 text-slate-400">
+            <span class="material-symbols-outlined text-5xl mb-2">folder_open</span>
+            <p class="text-sm font-medium">এখনো কোনো সংরক্ষিত দৈনিক রিপোর্ট পাওয়া যায়নি।</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CURRENT USER PROFILE ONLY -->
+  <div x-show="showCurrentUserProfileModal" x-transition class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border-2 border-policeGold overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-gradient-to-r from-policeNavy to-policeNavyLight text-white px-5 py-4 flex items-center justify-between border-b-2 border-policeGold">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-policeGold text-policeNavy flex items-center justify-center"><span class="material-symbols-outlined">person</span></div>
+          <div><h3 class="font-bold text-base sm:text-lg" x-text="currentUser?.name || currentUser?.username || 'ইউজার প্রোফাইল'"></h3><p class="text-xs text-policeGold">ব্যক্তিগত ইউজার প্রোফাইল</p></div>
+        </div>
+        <button @click="showCurrentUserProfileModal = false" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="p-5">
+        <div class="bg-gradient-to-br from-policeNavy via-policeNavyLight to-slate-900 rounded-2xl p-5 text-white border border-policeGold/60 shadow-lg">
+          <div class="flex items-center gap-3 border-b border-white/15 pb-3.5 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-policeGold/20 border-2 border-policeGold text-policeGold flex items-center justify-center"><span class="material-symbols-outlined text-3xl">military_tech</span></div>
+            <div><span class="px-2 py-0.5 text-[10px] font-bold bg-policeGold text-policeNavy rounded">সক্রিয় ইউজার</span><h4 class="text-base font-bold mt-1" x-text="toBnNum(currentUser?.name || currentUser?.username || 'তথ্য নেই')"></h4><p class="text-xs text-policeGold" x-text="toBnNum(currentUser?.designation || 'পদবী উল্লেখ নেই')"></p></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-slate-300 block text-[11px]">ইউজার নাম</span><span class="font-bold text-sm text-white mt-0.5 block" x-text="currentUser?.username || '-'" ></span></div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-slate-300 block text-[11px]">বিপি নাম্বার</span><span class="font-bold text-sm text-white mt-0.5 block" x-text="toBnNum(currentUser?.bpNumber || currentUser?.username || '-')"></span></div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-slate-300 block text-[11px]">মোবাইল নাম্বার</span><span class="font-bold text-sm text-white mt-0.5 block" x-text="toBnNum(currentUser?.mobileNumber || 'যুক্ত করা হয়নি')"></span></div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-slate-300 block text-[11px]">কর্মরত ইউনিট</span><span class="font-bold text-sm text-white mt-0.5 block" x-text="toBnNum(currentUser?.unitName || 'যুক্ত করা হয়নি')"></span></div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-slate-300 block text-[11px]">ইউনিটে যোগদানের তারিখ</span><span class="font-bold text-sm text-white mt-0.5 block" x-text="currentUser?.joiningDate ? formatBnDate(currentUser.joiningDate) : 'যুক্ত করা হয়নি'"></span></div>
+          </div>
+          <div x-show="currentUser?.lastLogin" class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300"><span>সর্বশেষ লগইন সময়:</span><span class="font-bold text-policeGold" x-text="toBnNum(currentUser?.lastLogin || '')"></span></div>
         </div>
       </div>
-    </section>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-200"><button @click="showCurrentUserProfileModal = false" class="px-5 py-2 rounded-xl bg-policeNavy text-policeGold text-xs font-bold shadow">বন্ধ করুন</button></div>
+    </div>
+  </div>
 
-  </main>
+  <!-- ========================================================= -->
+  <!-- MODAL: USER PROFILE & PRE-APPROVED USER ENTRY             -->
+  <!-- ========================================================= -->
+  <div x-show="showUserProfileModal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-policeGold overflow-hidden flex flex-col max-h-[92vh]">
+      
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-policeNavy to-policeNavyLight text-white px-5 py-4 flex items-center justify-between border-b-2 border-policeGold">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-policeGold text-policeNavy flex items-center justify-center font-extrabold shadow">
+            <span class="material-symbols-outlined text-2xl">verified_user</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-white" x-text="(currentUser?.name || currentUser?.username || 'ইউজার') + ' — ইউজার পরিচালনা"></h3>
+            <p class="text-xs text-policeGold">ইউজার যুক্ত, অনুমোদন, এডিট ও ডিলিট পরিচালনা</p>
+          </div>
+        </div>
+        <button @click="showUserProfileModal = false" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Add New Pre-Approved Username to Google Sheet ("user" sheet) -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+          <div>
+            <h4 class="text-sm sm:text-base font-bold text-policeNavy flex items-center gap-2">
+              <span class="material-symbols-outlined text-policeGold bg-policeNavy p-1 rounded-lg text-base">person_add</span>
+              <span>নতুন ইউজারের জন্য ইউজার নাম যুক্ত করুন</span>
+            </h4>
+            <p class="text-xs text-slate-600 mt-1">
+              এখানে নতুন ইউজারের <span class="font-bold text-policeNavy">ইউজার নাম (বিপি নাম্বার)</span> এন্ট্রি করলে তা সরাসরি সার্ভার-এর <span class="font-bold text-policeNavy">"user"</span> যুক্ত হবে, উক্ত নতুন ইউজার পরবর্তীতে পাসওয়ার্ড সেট করে সাইন আপ সম্পূর্ণ করতে পারেন।
+            </p>
+          </div>
+
+          <form @submit.prevent="submitNewPreapprovedUsername()" class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text"
+                   x-model="newPreapprovedUsername"
+                   required
+                   placeholder="নতুন ইউজারের ইউজার নাম লিখুন (যেমন: BP-8501234567)"
+                   class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy bg-white" />
+            <button type="submit"
+                    class="px-4 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow border border-policeGold flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+              <span class="material-symbols-outlined text-base">add_circle</span>
+              <span>যুক্ত করুন</span>
+            </button>
+          </form>
+          <button type="button" @click="startNewSystemUser()" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">
+            <span class="material-symbols-outlined text-sm align-middle">person_add</span> সরাসরি ইউজার নাম ও পাসওয়ার্ড যুক্ত করুন!
+          </button>
+
+          <!-- List of Users in "user" sheet -->
+          <div x-show="systemUsersList.length > 0" class="pt-3 border-t border-slate-200">
+            <p class="text-xs font-bold text-policeNavy mb-2">অনুমোদিত ইউজার তালিকা (<span x-text="toBnNum(systemUsersList.length)"></span> জন):</p>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              <template x-for="u in systemUsersList" :key="u.username">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <span class="font-bold text-policeNavy" x-text="u.username"></span>
+                    <span x-show="u.name" class="text-slate-600 ml-1.5" x-text="'— ' + toBnNum(u.name) + (u.designation ? ' (' + toBnNum(u.designation) + ')' : '')"></span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ml-1"
+                          :class="u.hasPassword ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                          x-text="u.hasPassword ? 'সক্রিয়' : 'সাইন আপ অপেক্ষমাণ'"></span>
+                  </div>
+                  <div class="flex gap-1">
+                    <button type="button" @click="editSystemUser(u)" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold" title="এডিট">এডিট</button>
+                    <button type="button" @click="deleteSystemUser(u)" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold" title="ডিলিট">ডিলিট</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+          <!-- Admin edit form: updates directly to the Google Sheets user tab -->
+          <div x-show="userAdminForm.rowIndex || userAdminForm.mode === 'add'" class="mt-3 p-3 bg-white border border-policeGold/50 rounded-xl space-y-2">
+            <h5 class="text-xs font-bold text-policeNavy" x-text="userAdminForm.mode === 'add' ? 'নতুন ইউজার ও পাসওয়ার্ড যুক্ত করুন' : 'ইউজার তথ্য এডিট / পাসওয়ার্ড পরিবর্তন'"></h5>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input x-model="userAdminForm.username" placeholder="ইউজার নাম" class="px-2.5 py-2 border rounded-lg text-xs font-semibold"/>
+              <input x-model="userAdminForm.password" placeholder="নতুন পাসওয়ার্ড (খালি রাখলে অপরিবর্তিত)" type="password" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.name" placeholder="নাম" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.bpNumber" placeholder="বিপি নাম্বার" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.designation" placeholder="পদবী" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.unitName" placeholder="ইউনিট" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.joiningDate" type="date" placeholder="যোগদানের তারিখ" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <input x-model="userAdminForm.mobileNumber" placeholder="মোবাইল" class="px-2.5 py-2 border rounded-lg text-xs"/>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" @click="userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' }" class="px-3 py-1.5 bg-slate-200 rounded-lg text-xs font-bold">বাতিল</button>
+              <button type="button" @click="saveSystemUserEdit()" class="px-3 py-1.5 bg-policeNavy text-policeGold rounded-lg text-xs font-bold">যুক্ত করুন</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 flex items-center justify-between border-t border-slate-200">
+        <button @click="logoutUser()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span>লগ-আউট</span>
+        </button>
+        <button @click="showUserProfileModal = false" class="px-5 py-2 rounded-xl bg-policeNavy text-policeGold text-xs font-bold shadow">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================= -->
   <!-- OFFICIAL PRINT PREVIEW MODAL & DIRECT PRINT AREA          -->
@@ -784,6 +1195,7 @@
           <div class="flex justify-between text-xs font-bold mt-3 px-1">
             <span></span>
             <span x-text="'তারিখ: ' + formatBnDate(printPreviewReport.reportDate)"></span>
+            <span x-text="'প্রস্তুতকারী: ' + toBnNum(printPreviewReport.snapshot?.createdByName || printPreviewReport.snapshot?.createdByUsername || '') + (printPreviewReport.snapshot?.createdByUsername && printPreviewReport.snapshot?.createdByName ? ' (' + printPreviewReport.snapshot.createdByUsername + ')' : '')"></span>
           </div>
         </div>
 
@@ -847,15 +1259,17 @@
               </template>
             </tbody>
           </table>
+          <div class="mt-1 text-right text-xs font-bold text-rose-800" x-text="'ছুটিতে মোট: ' + toBnNum(getLeaveTotal(printPreviewReport.snapshot.dailySnapshot.rows)) + ' জন'"></div>
         </div>
 
-        <!-- OFFICIAL SIGNATURE BLOCK (দাখিলকারী) -->
-        <div class="mt-10 flex justify-end">
-          <div class="text-center min-w-[240px] text-xs">
+        <!-- OFFICIAL SIGNATURE BLOCK (দাখিলকারী - সম্পূর্ণ তথ্য প্রিন্ট ও প্রিভিউতে দৃশ্যমান) -->
+        <div class="mt-10 flex justify-end print-signature-block">
+          <div class="text-center min-w-[260px] text-xs print-signature-box">
+            <div x-show="printPreviewReport.snapshot?.signed" class="font-extrabold mb-2 text-sm">স্বাক্ষরিত</div>
             <div class="border-t border-black pt-1.5 font-bold mb-1">দাখিলকারী</div>
-            <template x-for="(sigLine, sI) in printPreviewReport.snapshot.signature" :key="sI">
-              <div class="leading-relaxed"
-                   :class="/^বিপি/i.test(String(sigLine || '').trim()) || /[০-৯]/.test(String(sigLine || '')) ? 'font-extrabold text-black' : 'font-semibold'"
+            <template x-for="(sigLine, sI) in getCompleteReportSignatureLines(printPreviewReport)" :key="sI">
+              <div class="leading-relaxed whitespace-normal break-words"
+                   :class="/^বিপি/i.test(String(sigLine || '').trim()) || /[০-৯]/.test(String(sigLine || '')) ? 'font-extrabold text-black' : 'font-semibold text-black'"
                    x-html="formatBpBoldDigits(sigLine)"></div>
             </template>
           </div>
@@ -870,7 +1284,7 @@
   <div x-show="showMasterModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
       <div class="bg-policeNavy text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-policeGold">
-        <h3 class="font-bold text-base" x-text="masterModalForm.rowIndex ? 'মাস্টার ডাটা এডিট করুন' : 'নতুন জনবলের তথ্য যুক্ত করুন'"></h3>
+        <h3 class="font-bold text-base" x-text="masterModalForm.rowIndex ? 'জনবলের তথ্য এডিট করুন' : 'নতুন জনবলের তথ্য যুক্ত করুন'"></h3>
         <button @click="showMasterModal = false" class="text-slate-300 hover:text-white">
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -934,9 +1348,9 @@
                  class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy" />
         </div>
 
-        <!-- সংরক্ষিত একাধিক কর্মকর্তার তালিকা -->
+        <!-- Google Sheets-এ থাকা সংরক্ষিত কর্মকর্তার তালিকা -->
         <div x-show="savedOfficers.length > 0" class="pt-3 border-t border-slate-200">
-          <p class="text-xs font-bold text-policeNavy mb-2">সংরক্ষিত কর্মকর্তাগণ (যেকোনো একজন সিলেক্ট করুন):</p>
+          <p class="text-xs font-bold text-policeNavy mb-2">দাখিলকারী কর্মকর্তা (যেকোনো একজন সিলেক্ট করুন):</p>
           <div class="space-y-1.5 max-h-40 overflow-y-auto">
             <template x-for="off in savedOfficers" :key="off.id">
               <div class="flex items-center justify-between gap-2 p-2 rounded-lg border text-xs transition"
@@ -965,10 +1379,20 @@
     // আপনার Google Apps Script Web App URL সরাসরি এখানে বসান
     // উদাহরণ: const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
     // =========================================================================
-    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfdk-6Tck913_0PXM9HqV2lSHocWXytIApkgtMarPuoXiP_g-x3iAIg-phJ7Wd-AWjVQ/exec";
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykwRla2mqLBIcMaJdNA7jLJpkw7DDYp-wxDK8OZWKWwTXUsy7n4TpbPJ87jP4cfbrBrg/exec";
 
     const LOCAL_BACKUP_KEY = "istc_nilphamari_local_backup_v1";
     const PENDING_QUEUE_KEY = "istc_nilphamari_pending_queue_v1";
+    const AUTH_SESSION_KEY = "istc_nilphamari_auth_session_v1";
+
+    // লোকাল টাইমজোন অনুযায়ী আজকের সঠিক YYYY-MM-DD তারিখ বের করার ফাংশন
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function policeForceApp() {
       return {
@@ -981,8 +1405,33 @@
         toasts: [],
         pendingQueue: [],
 
+        // AUTHENTICATION & USER PROFILE STATES
+        isAuthenticated: false,
+        currentUser: null,
+        authMode: 'login',
+        showLoginPass: false,
+        showSignupPass: false,
+        loginForm: { username: '', password: '' },
+        signupForm: { username: '', password: '', confirmPassword: '' },
+        showSignupProfileModal: false,
+        signupProfileForm: {
+          username: '',
+          password: '',
+          name: '',
+          bpNumber: '',
+          designation: '',
+          unitName: '',
+          joiningDate: getLocalTodayStr(),
+          mobileNumber: ''
+        },
+        showUserProfileModal: false,
+        showCurrentUserProfileModal: false,
+        newPreapprovedUsername: '',
+        systemUsersList: [],
+        userAdminForm: { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' },
+
         // ড্যাশবোর্ডে তারিখ অনুযায়ী হাজির, ছুটি ও ডিউটির সারসংক্ষেপ দেখার তারিখ
-        dashboardSummaryDate: new Date().toISOString().split('T')[0],
+        dashboardSummaryDate: getLocalTodayStr(),
 
         // আপনার গুগল শিটের হুবহু প্রাথমিক ডাটা (অফলাইন/ফলব্যাক ও তাৎক্ষণিক লোডিংয়ের জন্য)
         master: {
@@ -1013,27 +1462,14 @@
           rows: []
         },
 
-        signatureLines: [
-          "আহাম্মদ সনজুর মোরশেদ, পিপিএম",
-          "বিপি-৭৭০২০৩৭৮৫৪",
-          "পুলিশ পরিদর্শক (নিঃ)",
-          "ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী"
-        ],
-        savedOfficers: [
-          {
-            id: "off_default_1",
-            name: "আহাম্মদ সনজুর মোরশেদ, পিপিএম",
-            bp: "বিপি-৭৭০২০৩৭৮৫৪",
-            designation: "পুলিশ পরিদর্শক (নিঃ)",
-            unit: "ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী"
-          }
-        ],
-        selectedOfficerId: "off_default_1",
+        signatureLines: ['', '', '', ''],
+        savedOfficers: [],
+        selectedOfficerId: '',
         showSignatureModal: false,
         signatureModalMode: 'edit',
         signatureForm: { id: null, name: '', bp: '', designation: '', unit: '' },
 
-        reportDate: new Date().toISOString().split('T')[0],
+        reportDate: getLocalTodayStr(),
         filterDate: '',
         savedReports: [],
         editingReportMeta: null,
@@ -1042,19 +1478,24 @@
         showMasterModal: false,
         masterModalForm: { rowIndex: null, label: '', rankInputs: [] },
 
+        getTodayLocalDateStr() {
+          return getLocalTodayStr();
+        },
+
         get masterRankHeaders() {
           return this.master.headers.slice(1, this.master.headers.length - 1);
         },
 
         get filteredReports() {
           if (!this.filterDate) return this.savedReports;
-          return this.savedReports.filter(r => r.reportDate === this.filterDate);
+          const target = this.normalizeDateStr(this.filterDate);
+          return this.savedReports.filter(r => this.normalizeDateStr(r.reportDate) === target);
         },
 
         // ড্যাশবোর্ডে নির্বাচিত তারিখ অনুযায়ী অটোমেটিক র‍্যাংক ভিত্তিক হাজির, ছুটি ও ডিউটির তথ্য
         get dashboardSummaryData() {
-          const targetDate = this.dashboardSummaryDate;
-          const matchedReport = this.savedReports.find(r => r.reportDate === targetDate);
+          const targetDate = this.normalizeDateStr(this.dashboardSummaryDate);
+          const matchedReport = this.savedReports.find(r => this.normalizeDateStr(r.reportDate) === targetDate);
 
           let headers = this.dailyForm.headers;
           let rows = this.dailyForm.rows;
@@ -1088,6 +1529,43 @@
           };
         },
 
+        // টাইমজোন জনিত ১ দিন পিছিয়ে যাওয়া সম্পূর্ণ রোধ করার জন্য তারিখের স্ট্রিং নরমালাইজার
+        normalizeDateStr(dateInput) {
+          if (!dateInput) return '';
+          const bnDigits = '০১২৩৪৫৬৭৮৯';
+          const raw = String(dateInput).trim().replace(/[০-৯]/g, ch => String(bnDigits.indexOf(ch)));
+          const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (isoMatch) {
+            return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+          }
+          const slashMatch = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+          if (slashMatch) {
+            return `${slashMatch[3]}-${slashMatch[2].padStart(2, '0')}-${slashMatch[1].padStart(2, '0')}`;
+          }
+          const d = new Date(raw);
+          if (!isNaN(d.getTime())) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+          }
+          return raw;
+        },
+
+        getLeaveTotal(rows = this.dailyForm.rows) {
+          // CL, LAP, PL এবং CL+PL প্রত্যেকটি আলাদা ছুটির সারি হিসেবে যোগ হবে।
+          // CL+PL সারিটিও স্বতন্ত্রভাবে যোগ হবে; ডিউটি/হাজিরের সারি এখানে আসবে না।
+          return (rows || [])
+            .filter(r => {
+              const label = String(r.label || '').trim();
+              const isLeaveCategory = /CL\s*\+\s*PL/i.test(label) ||
+                /\bCL\b/i.test(label) || /\bPL\b/i.test(label) ||
+                /LAP/i.test(label) || label.includes('ছুটি');
+              return isLeaveCategory && !r.isLocked && !r.isAttendanceRow && !r.isGrandTotalRow;
+            })
+            .reduce((sum, r) => sum + this.parseNum(r.total), 0);
+        },
+
         // ইংরেজি সংখ্যাকে বাংলায় রূপান্তর
         toBnNum(val) {
           if (val === null || val === undefined) return '';
@@ -1103,6 +1581,7 @@
         },
 
         async initApp() {
+          this.restoreAuthSession();
           this.buildDefaultDailyTemplate();
           this.loadLocalBackup();
           this.loadPendingQueue();
@@ -1112,7 +1591,9 @@
           window.addEventListener('online', () => {
             this.isOnline = true;
             this.showToast('ইন্টারনেট সংযোগ পুনরায় স্থাপিত হয়েছে! আপডেট হচ্ছে...', 'info');
-            this.processPendingQueueAndSync();
+            if (this.isAuthenticated) {
+              this.processPendingQueueAndSync();
+            }
           });
 
           window.addEventListener('offline', () => {
@@ -1120,16 +1601,296 @@
             this.showToast('ইন্টারনেট সংযোগ বিচ্ছিন্ন! অফলাইনে নেওয়া হচ্ছে।', 'info');
           });
 
-          this.$nextTick(() => this.renderMasterChart());
-
-          if (this.scriptUrl && this.isOnline) {
-            await this.processPendingQueueAndSync(true);
+          if (this.isAuthenticated) {
+            this.$nextTick(() => this.renderMasterChart());
+            if (this.scriptUrl && this.isOnline) {
+              await this.processPendingQueueAndSync(true);
+            }
           }
 
           setTimeout(() => {
             this.initialBootLoading = false;
-            this.$nextTick(() => this.renderMasterChart());
-          }, 650);
+            if (this.isAuthenticated) {
+              this.$nextTick(() => this.renderMasterChart());
+            }
+          }, 600);
+        },
+
+        // =========================================================================
+        // USER AUTHENTICATION, SIGNUP & PROFILE METHODS
+        // =========================================================================
+        restoreAuthSession() {
+          try {
+            const raw = localStorage.getItem(AUTH_SESSION_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.isAuthenticated && parsed.currentUser) {
+              this.isAuthenticated = true;
+              this.currentUser = parsed.currentUser;
+            }
+          } catch (e) {
+            console.error('Auth session restore error:', e);
+          }
+        },
+
+        saveAuthSession() {
+          try {
+            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+              isAuthenticated: this.isAuthenticated,
+              currentUser: this.currentUser
+            }));
+          } catch (e) {
+            console.error('Auth session save error:', e);
+          }
+        },
+
+        async submitLogin() {
+          const username = String(this.loginForm.username || '').trim();
+          const password = String(this.loginForm.password || '').trim();
+
+          if (!username || !password) {
+            this.showToast('অনুগ্রহ করে ইউজার নাম এবং পাসওয়ার্ড দিন।', 'error');
+            return;
+          }
+
+          if (!this.scriptUrl) {
+            this.showToast('সার্ভার URL সংযুক্ত নেই।', 'error');
+            return;
+          }
+
+          if (!navigator.onLine) {
+            this.showToast('লগইন করার জন্য ইন্টারনেট সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
+
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({
+              action: 'loginUser',
+              username: username,
+              password: password
+            });
+
+            if (res && res.authenticated && res.profile) {
+              this.currentUser = res.profile;
+              this.isAuthenticated = true;
+              this.saveAuthSession();
+              this.loginForm = { username: '', password: '' };
+              this.showToast(`স্বাগতম, ${this.toBnNum(res.profile.name || res.profile.username)}! সফলভাবে লগইন হয়েছে।`, 'success');
+              await this.processPendingQueueAndSync(true);
+              this.$nextTick(() => this.renderMasterChart());
+            }
+          } catch (err) {
+            this.showToast(err.message || 'ইউজার নাম বা পাসওয়ার্ড সঠিক নয়।', 'error', 5500);
+          } finally {
+            this.isLoading = false;
+          }
+        },
+
+        async initiateNewUserSignup() {
+          const username = String(this.signupForm.username || '').trim();
+          const password = String(this.signupForm.password || '').trim();
+          const confirmPassword = String(this.signupForm.confirmPassword || '').trim();
+
+          if (!username || !password) {
+            this.showToast('অনুগ্রহ করে ইউজার নাম এবং নতুন পাসওয়ার্ড দিন।', 'error');
+            return;
+          }
+          if (password !== confirmPassword) {
+            this.showToast('পাসওয়ার্ড দুটি মিলছে না! আবার যাচাই করুন।', 'error');
+            return;
+          }
+          if (!navigator.onLine) {
+            this.showToast('সাইন আপ করার জন্য ইন্টারনেট সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
+
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({
+              action: 'checkSignupUsername',
+              username: username
+            });
+
+            if (res && res.eligible) {
+              this.signupProfileForm = {
+                username: res.username || username,
+                password: password,
+                name: '',
+                bpNumber: res.bpNumber || res.username || username,
+                designation: '',
+                unitName: '',
+                joiningDate: getLocalTodayStr(),
+                mobileNumber: ''
+              };
+              this.showSignupProfileModal = true;
+              this.showToast('ইউজার নাম যাচাই সফল! এখন আপনার প্রোফাইল তথ্য পূরণ করুন।', 'info');
+            }
+          } catch (err) {
+            this.showToast(err.message || 'সাইন আপ অনুমোদিত নয়।', 'error', 5500);
+          } finally {
+            this.isLoading = false;
+          }
+        },
+
+        async submitCompleteUserSignup() {
+          const p = this.signupProfileForm;
+          if (!p.name.trim() || !p.designation.trim() || !p.unitName.trim() || !p.joiningDate || !p.mobileNumber.trim()) {
+            this.showToast('অনুগ্রহ করে প্রোফাইলের সকল তথ্য পূরণ করুন।', 'error');
+            return;
+          }
+
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({
+              action: 'completeUserSignup',
+              profileData: {
+                username: p.username,
+                password: p.password,
+                name: p.name.trim(),
+                bpNumber: p.bpNumber.trim() || p.username,
+                designation: p.designation.trim(),
+                unitName: p.unitName.trim(),
+                joiningDate: this.normalizeDateStr(p.joiningDate),
+                mobileNumber: p.mobileNumber.trim()
+              }
+            });
+
+            if (res && res.authenticated && res.profile) {
+              this.currentUser = res.profile;
+              this.isAuthenticated = true;
+              this.saveAuthSession();
+              this.showSignupProfileModal = false;
+              this.signupForm = { username: '', password: '', confirmPassword: '' };
+              this.showToast('প্রোফাইল তৈরি ও সাইন আপ সফলভাবে সম্পন্ন হয়েছে!', 'success');
+              await this.processPendingQueueAndSync(true);
+              this.$nextTick(() => this.renderMasterChart());
+            }
+          } catch (err) {
+            this.showToast(err.message || 'সাইন আপ সম্পন্ন করতে সমস্যা হয়েছে।', 'error', 5500);
+          } finally {
+            this.isLoading = false;
+          }
+        },
+
+        openCurrentUserProfileModal() {
+          this.showCurrentUserProfileModal = true;
+        },
+
+        async openUserProfileModal() {
+          this.showUserProfileModal = true;
+          if (this.scriptUrl && navigator.onLine) {
+            try {
+              const res = await this.apiCall({ action: 'getAllUsersList' });
+              if (res && Array.isArray(res.users)) {
+                this.systemUsersList = res.users;
+              }
+            } catch (e) {
+              console.error('Fetch users list error:', e);
+            }
+          }
+        },
+
+        async submitNewPreapprovedUsername() {
+          const newUser = String(this.newPreapprovedUsername || '').trim();
+          if (!newUser) {
+            this.showToast('অনুগ্রহ করে নতুন ইউজারের ইউজার নাম লিখুন।', 'error');
+            return;
+          }
+          if (!navigator.onLine) {
+            this.showToast('নতুন ইউজার যুক্ত করতে ইন্টারনেট সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
+
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({
+              action: 'addPreapprovedUser',
+              username: newUser
+            });
+            if (res && Array.isArray(res.users)) {
+              this.systemUsersList = res.users;
+            }
+            this.newPreapprovedUsername = '';
+            this.showToast(`নতুন ইউজার "${newUser}" সফলভাবে Google Sheets-এর "user" শিটে যুক্ত হয়েছে!`, 'success', 5000);
+          } catch (err) {
+            this.showToast(err.message || 'ইউজার যুক্ত করতে সমস্যা হয়েছে।', 'error', 5000);
+          } finally {
+            this.isLoading = false;
+          }
+        },
+
+        startNewSystemUser() {
+          this.userAdminForm = { rowIndex: null, mode: 'add', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+        },
+
+        editSystemUser(u) {
+          this.userAdminForm = {
+            rowIndex: u.rowIndex,
+            mode: 'edit',
+            username: u.username || '',
+            password: '',
+            name: u.name || '',
+            bpNumber: u.bpNumber || '',
+            designation: u.designation || '',
+            unitName: u.unitName || '',
+            joiningDate: u.joiningDate || '',
+            mobileNumber: u.mobileNumber || ''
+          };
+        },
+
+        async saveSystemUserEdit() {
+          if ((!this.userAdminForm.rowIndex && this.userAdminForm.mode !== 'add') || !this.userAdminForm.username.trim()) {
+            this.showToast('ইউজার নাম লিখুন।', 'error'); return;
+          }
+          if (this.userAdminForm.mode === 'add' && !this.userAdminForm.password) {
+            this.showToast('নতুন ইউজারের জন্য পাসওয়ার্ড দিন।', 'error'); return;
+          }
+          if (!navigator.onLine) { this.showToast('ইউজার আপডেটের জন্য ইন্টারনেট প্রয়োজন।', 'error'); return; }
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({
+              action: 'adminSaveUser',
+              actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken },
+              userData: { ...this.userAdminForm, username: this.userAdminForm.username.trim() }
+            });
+            this.systemUsersList = res.users || [];
+            if (this.currentUser && this.userAdminForm.rowIndex === this.currentUser.rowIndex && res.actorSessionToken) {
+              this.currentUser.username = this.userAdminForm.username;
+              this.currentUser.sessionToken = res.actorSessionToken;
+              this.saveAuthSession();
+            }
+            this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+            this.showToast('ইউজার তথ্য Google Sheets-এ আপডেট হয়েছে।', 'success');
+          } catch (e) { this.showToast(e.message || 'ইউজার আপডেট ব্যর্থ।', 'error'); }
+          finally { this.isLoading = false; }
+        },
+
+        async deleteSystemUser(u) {
+          if (!u || !u.username) return;
+          if (u.username === this.currentUser?.username) { this.showToast('নিজের সক্রিয় অ্যাকাউন্ট ডিলিট করা যাবে না।', 'warning'); return; }
+          const ok = await this.showConfirmToast('আপনি কি "' + u.username + '" ইউজারটি সার্ভার থেকে ডিলিট করতে চান?', 'ডিলিট', 'বাতিল', 'warning');
+          if (!ok) return;
+          if (!navigator.onLine) { this.showToast('ইউজার ডিলিটের জন্য ইন্টারনেট প্রয়োজন।', 'error'); return; }
+          this.isLoading = true;
+          try {
+            const res = await this.apiCall({ action: 'adminDeleteUser', username: u.username, actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } });
+            this.systemUsersList = res.users || [];
+            if (this.userAdminForm.username === u.username) this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+            this.showToast('ইউজার ডিলিট হয়েছে।', 'success');
+          } catch (e) { this.showToast(e.message || 'ইউজার ডিলিট ব্যর্থ।', 'error'); }
+          finally { this.isLoading = false; }
+        },
+
+        async logoutUser() {
+          const confirmed = await this.showConfirmToast('আপনি কি অ্যাপ্লিকেশন থেকে লগআউট করতে চান?', 'লগআউট করুন', 'বাতিল', 'warning');
+          if (!confirmed) return;
+          this.isAuthenticated = false;
+          this.currentUser = null;
+          this.showUserProfileModal = false;
+          this.showCurrentUserProfileModal = false;
+          localStorage.removeItem(AUTH_SESSION_KEY);
+          this.showToast('সফলভাবে লগআউট সম্পন্ন হয়েছে।', 'info');
         },
 
         // লোকাল স্টোরেজ ব্যাকআপ সংরক্ষণ ও লোড
@@ -1159,17 +1920,12 @@
             if (parsed.dailyForm && parsed.dailyForm.rows && parsed.dailyForm.rows.length > 0) {
               this.dailyForm = parsed.dailyForm;
             }
-            if (Array.isArray(parsed.savedOfficers)) {
-              this.savedOfficers = parsed.savedOfficers;
+            if (parsed.savedReports) {
+              this.savedReports = parsed.savedReports.map(r => ({
+                ...r,
+                reportDate: this.normalizeDateStr(r.reportDate)
+              }));
             }
-            if (parsed.selectedOfficerId !== undefined) {
-              this.selectedOfficerId = parsed.selectedOfficerId;
-            }
-            if (parsed.signatureLines && parsed.signatureLines.length > 0) {
-              this.signatureLines = this.normalizeSignatureLines(parsed.signatureLines);
-              this.ensureCurrentOfficerInList();
-            }
-            if (parsed.savedReports) this.savedReports = parsed.savedReports;
           } catch (e) {
             console.error('Local backup load error:', e);
           }
@@ -1337,19 +2093,52 @@
                 total: r.values[r.values.length - 1]
               };
             });
-            if (data.dailyTemplate.signature && data.dailyTemplate.signature.length > 0) {
-              this.signatureLines = this.normalizeSignatureLines(data.dailyTemplate.signature);
-              this.ensureCurrentOfficerInList();
+
+            // শুধুমাত্র Google Sheets-এ থাকা officersList হুবহু লোড করা (কোনো হার্ডকোডেড ফলব্যাক ছাড়া)
+            if (Array.isArray(data.dailyTemplate.officersList)) {
+              this.savedOfficers = data.dailyTemplate.officersList.map((o, idx) => ({
+                id: o.id || ('off_sheet_' + idx),
+                name: this.toBnNum(o.name || ''),
+                bp: this.toBnNum(o.bp || ''),
+                designation: this.toBnNum(o.designation || ''),
+                unit: this.toBnNum(o.unit || '')
+              }));
+            } else {
+              this.savedOfficers = [];
+            }
+
+            // দাখিলকারী কর্মকর্তা শুধুমাত্র কর্মকর্তাদের Google Sheet তালিকা থেকে নির্বাচনযোগ্য।
+            // পুরোনো Daily sheet signature কে কোনো default হিসেবে ব্যবহার করা হবে না।
+            const sheetSignature = Array.isArray(data.dailyTemplate.signature)
+              ? this.normalizeSignatureLines(data.dailyTemplate.signature)
+              : ['', '', '', ''];
+            const matched = this.savedOfficers.find(o =>
+              o.name === sheetSignature[0] &&
+              o.bp === sheetSignature[1] &&
+              o.designation === sheetSignature[2] &&
+              o.unit === sheetSignature[3]
+            );
+            if (matched) {
+              this.selectedOfficerId = matched.id;
+              this.signatureLines = [matched.name, matched.bp, matched.designation, matched.unit];
+            } else {
+              this.selectedOfficerId = '';
+              this.signatureLines = ['', '', '', ''];
             }
           }
           if (data.savedReports) {
             const seenDates = new Set();
-            this.savedReports = data.savedReports.filter(r => {
-              if (!r || !r.reportDate) return true;
-              if (seenDates.has(r.reportDate)) return false;
-              seenDates.add(r.reportDate);
-              return true;
-            });
+            this.savedReports = data.savedReports
+              .map(r => ({
+                ...r,
+                reportDate: this.normalizeDateStr(r.reportDate)
+              }))
+              .filter(r => {
+                if (!r || !r.reportDate) return true;
+                if (seenDates.has(r.reportDate)) return false;
+                seenDates.add(r.reportDate);
+                return true;
+              });
           }
           this.recalculateAllLogic();
           this.saveLocalBackup();
@@ -1489,6 +2278,16 @@
           return escaped.replace(/[০-৯]+/g, d => `<span class="bp-bn-digit font-extrabold" style="font-weight: 900; font-family: 'Noto Serif Bengali', 'Hind Siliguri', sans-serif; -webkit-text-stroke: 0.35px currentColor;">${d}</span>`);
         },
 
+        // প্রিন্ট ও প্রিভিউতে দাখিলকারী কর্মকর্তার সম্পূর্ণ তথ্য নির্ণয়
+        getCompleteReportSignatureLines(rpt) {
+          const rawSig = Array.isArray(rpt?.snapshot?.signature) ? rpt.snapshot.signature : [];
+          const normalized = this.normalizeSignatureLines(rawSig);
+          const nonEmpty = normalized.filter(s => s && String(s).trim() !== '');
+          if (nonEmpty.length > 0) return nonEmpty;
+          const currentNonEmpty = this.normalizeSignatureLines(this.signatureLines).filter(s => s && String(s).trim() !== '');
+          return currentNonEmpty;
+        },
+
         // আগের তারিখের তথ্য ফর্মে নিয়ে আসা
         loadPreviousDateDataIntoForm() {
           if (!this.savedReports || this.savedReports.length === 0) {
@@ -1496,9 +2295,9 @@
             return;
           }
 
-          // নির্বাচিত তারিখের ঠিক আগের তারিখের রিপোর্ট খোঁজা (নতুবা সর্বশেষ রিপোর্ট)
-          const sorted = [...this.savedReports].sort((a, b) => b.reportDate.localeCompare(a.reportDate));
-          const prevReport = sorted.find(r => r.reportDate < this.reportDate) || sorted[0];
+          const exactCurrentDate = this.normalizeDateStr(this.reportDate);
+          const sorted = [...this.savedReports].sort((a, b) => this.normalizeDateStr(b.reportDate).localeCompare(this.normalizeDateStr(a.reportDate)));
+          const prevReport = sorted.find(r => this.normalizeDateStr(r.reportDate) < exactCurrentDate) || sorted[0];
 
           if (!prevReport || !prevReport.snapshot || !prevReport.snapshot.dailySnapshot) {
             this.showToast('আগের তারিখের তথ্য পাওয়া যায়নি।', 'error');
@@ -1508,7 +2307,6 @@
           const prevRows = prevReport.snapshot.dailySnapshot.rows || [];
           const rankCount = this.dailyForm.headers.length - 2;
 
-          // বর্তমানে মাস্টার ডাটা অনুযায়ী লক করা রো ও ক্যালকুলেটেড রো ঠিক রেখে ছুটি ও ডিউটির মানগুলো কপি করা
           const newRows = [];
           const activeForceRow = this.dailyForm.rows.find(r => r.isLocked);
           const attendanceRow = this.dailyForm.rows.find(r => r.isAttendanceRow);
@@ -1583,7 +2381,6 @@
             }
           };
 
-          // তাৎক্ষণিক লোকাল আপডেট ও ব্যাকআপ
           if (this.masterModalForm.rowIndex) {
             const idx = this.master.rows.findIndex(r => r.rowIndex === this.masterModalForm.rowIndex);
             if (idx > -1) this.master.rows[idx].values = fullRowValues;
@@ -1704,7 +2501,6 @@
         normalizeSignatureLines(lines) {
           if (!Array.isArray(lines) || lines.length === 0) return ['', '', '', ''];
           const cleaned = lines.map(s => this.toBnNum(String(s || '').trim()));
-          // যদি (নাম, পদবী, বিপি, ইউনিট) ক্রমে থাকে তবে (নাম, বিপি, পদবী, ইউনিট) ক্রমে রূপান্তর
           if (cleaned.length >= 3 && !/^বিপি/i.test(cleaned[1]) && /^বিপি/i.test(cleaned[2])) {
             const desigVal = cleaned[1];
             cleaned[1] = cleaned[2];
@@ -1718,32 +2514,19 @@
           ];
         },
 
-        ensureCurrentOfficerInList() {
-          const norm = this.normalizeSignatureLines(this.signatureLines);
-          if (!norm[0] && !norm[1] && !norm[2] && !norm[3]) return;
-          const existing = this.savedOfficers.find(o =>
-            o.name === norm[0] && o.bp === norm[1] && o.designation === norm[2] && o.unit === norm[3]
-          );
-          if (existing) {
-            this.selectedOfficerId = existing.id;
-          } else {
-            const newId = 'off_' + Date.now();
-            this.savedOfficers.push({
-              id: newId,
-              name: norm[0],
-              bp: norm[1],
-              designation: norm[2],
-              unit: norm[3]
-            });
-            this.selectedOfficerId = newId;
-          }
-        },
-
         syncSignatureToServer(successMsg) {
-          const actionPayload = { action: 'saveSignature', signature: this.signatureLines };
+          const fullSignature = this.normalizeSignatureLines(this.signatureLines);
+          const actionPayload = {
+            action: 'saveSignature',
+            signature: fullSignature,
+            officersList: this.savedOfficers
+          };
           if (this.scriptUrl && navigator.onLine) {
             this.apiCall(actionPayload)
-              .then(() => this.showToast(successMsg, 'success'))
+              .then((data) => {
+                if (data) this.applyServerData(data);
+                this.showToast(successMsg, 'success');
+              })
               .catch(() => {
                 this.enqueueOfflineAction(actionPayload);
                 this.showToast(' ব্যাকআপে সংরক্ষিত হয়েছে, ইন্টারনেট কানেক্ট হলে আপডেট হবে।', 'info');
@@ -1754,9 +2537,23 @@
           }
         },
 
+        clearSubmitterInfo() {
+          this.selectedOfficerId = '';
+          this.signatureLines = ['', '', '', ''];
+          this.saveLocalBackup();
+          this.showToast('আগের দাখিলকারী কর্মকর্তার তথ্য ফর্ম থেকে মুছে দেওয়া হয়েছে। নতুন তথ্য নির্বাচন করুন।', 'info');
+        },
+
         selectSavedOfficer(officerId) {
-          this.selectedOfficerId = officerId;
-          if (!officerId) return;
+          // কর্মকর্তা নির্বাচন শুধু রিপোর্ট-ফর্মের স্থানীয় দাখিলকারী তথ্য পরিবর্তন করবে।
+          // এখানে Google Sheets sync/save করা হবে না, যাতে নির্বাচনের সময় রিপোর্টের
+          // অন্যান্য সম্পাদিত তথ্য applyServerData() দিয়ে রিসেট না হয়ে যায়।
+          this.selectedOfficerId = officerId || '';
+          if (!officerId) {
+            this.signatureLines = ['', '', '', ''];
+            this.saveLocalBackup();
+            return;
+          }
           const found = this.savedOfficers.find(o => o.id === officerId);
           if (found) {
             this.signatureLines = [
@@ -1765,8 +2562,13 @@
               this.toBnNum(found.designation || ''),
               this.toBnNum(found.unit || '')
             ];
+            // নির্বাচিত কর্মকর্তার তথ্য শুধু local backup-এ রাখুন; রিপোর্ট submit নয়।
             this.saveLocalBackup();
-            this.syncSignatureToServer('নির্বাচিত কর্মকর্তার তথ্য ফর্মে যুক্ত হয়েছে!');
+            this.showToast('দাখিলকারী কর্মকর্তা নির্বাচন হয়েছে। রিপোর্টের অন্যান্য তথ্য অপরিবর্তিত আছে।', 'info', 3000);
+          } else {
+            this.selectedOfficerId = '';
+            this.signatureLines = ['', '', '', ''];
+            this.saveLocalBackup();
           }
         },
 
@@ -1788,6 +2590,10 @@
         },
 
         submitSignatureForm() {
+          if (!this.scriptUrl || !navigator.onLine) {
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য Google Sheets-এ সংরক্ষণ/আপডেট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
           const name = this.toBnNum((this.signatureForm.name || '').trim());
           const bp = this.toBnNum((this.signatureForm.bp || '').trim());
           const designation = this.toBnNum((this.signatureForm.designation || '').trim());
@@ -1798,7 +2604,6 @@
             return;
           }
 
-          // ডুপ্লিকেট কর্মকর্তা যাচাই (একই বিপি নম্বর অথবা একই নাম ও পদবী থাকলে নতুন যোগ না করে বিদ্যমান তথ্য আপডেট হবে)
           const duplicateIdx = this.savedOfficers.findIndex(o => {
             if (this.signatureModalMode !== 'add' && o.id === this.selectedOfficerId) return false;
             if (bp && o.bp && o.bp === bp) return true;
@@ -1806,7 +2611,7 @@
             return false;
           });
 
-          let successMsg = 'দাখিলকারী কর্মকর্তার তথ্য সংরক্ষিত হয়েছে!';
+          let successMsg = 'দাখিলকারী কর্মকর্তার তথ্য Google Sheets-এ সংরক্ষিত হয়েছে!';
           let isDuplicateUpdate = false;
 
           if (duplicateIdx > -1) {
@@ -1846,6 +2651,10 @@
         },
 
         async deleteSavedOfficerById(officerId) {
+          if (!this.scriptUrl || !navigator.onLine) {
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
           const confirmed = await this.showConfirmToast('আপনি কি এই কর্মকর্তার তথ্য তালিকা থেকে ডিলিট করতে চান?', 'ডিলিট করুন', 'বাতিল', 'warning');
           if (!confirmed) return;
           this.savedOfficers = this.savedOfficers.filter(o => o.id !== officerId);
@@ -1864,6 +2673,10 @@
         },
 
         async deleteSignatureInfo() {
+          if (!this.scriptUrl || !navigator.onLine) {
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            return;
+          }
           const confirmed = await this.showConfirmToast('আপনি কি বর্তমান দাখিলকারী কর্মকর্তার তথ্য মুছে ফেলতে চান?', 'মুছে ফেলুন', 'বাতিল', 'warning');
           if (!confirmed) return;
           if (this.selectedOfficerId) {
@@ -1882,14 +2695,24 @@
         },
 
         async saveDailyReportToSheet() {
+          if (this.editingReportMeta?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট আপডেট করা যাবে না।', 'error'); return; }
           if (!this.reportDate) {
             this.showToast('অনুগ্রহ করে তারিখ নির্বাচন করুন।', 'error');
             return;
           }
           this.recalculateAllLogic();
+          if (this.savedOfficers.length > 0 && !this.selectedOfficerId) {
+            this.showToast('দৈনিক রিপোর্ট তৈরির আগে Google Sheets থেকে একজন দাখিলকারী কর্মকর্তা নির্বাচন করুন।', 'error', 5500);
+            return;
+          }
 
-          // একই তারিখে পূর্বে কোন রিপোর্ট সেভ করা আছে কিনা তা যাচাই (ডুপ্লিকেট রোধ)
-          const existingSameDateReport = this.savedReports.find(r => r.reportDate === this.reportDate);
+          // Keep the date picker value as date-only text; do not pass through UTC Date conversion.
+          const exactSelectedDate = String(this.reportDate || '').slice(0, 10);
+          this.reportDate = exactSelectedDate;
+          this.isLoading = true;
+          const completeSignature = this.normalizeSignatureLines(this.signatureLines);
+
+          const existingSameDateReport = this.savedReports.find(r => this.normalizeDateStr(r.reportDate) === exactSelectedDate);
           const isDuplicateDate = Boolean(existingSameDateReport);
 
           const targetReportId = existingSameDateReport
@@ -1908,7 +2731,9 @@
             reportId: targetReportId,
             existingSheetName: existingSameDateReport ? existingSameDateReport.sheetName : (this.editingReportMeta ? this.editingReportMeta.sheetName : null),
             existingSheetRow: existingSameDateReport ? existingSameDateReport.sheetRow : (this.editingReportMeta ? this.editingReportMeta.sheetRow : null),
-            reportDate: this.reportDate,
+            reportDate: exactSelectedDate,
+            createdByUsername: existingSameDateReport?.snapshot?.createdByUsername || this.editingReportMeta?.createdByUsername || this.currentUser?.username || '',
+            createdByName: existingSameDateReport?.snapshot?.createdByName || this.editingReportMeta?.createdByName || this.currentUser?.name || this.currentUser?.username || '',
             updateLiveSheet: true,
             masterSnapshot: JSON.parse(JSON.stringify(this.master)),
             dailySnapshot: JSON.parse(JSON.stringify(this.dailyForm)),
@@ -1918,32 +2743,35 @@
               isFormula: r.isAttendanceRow || r.isGrandTotalRow,
               values: [r.label, ...r.rankValues, r.total]
             })),
-            signature: this.signatureLines
+            signature: [...completeSignature],
+            signed: Boolean(existingSameDateReport?.snapshot?.signed || this.editingReportMeta?.signed),
+            officersList: this.savedOfficers
           };
 
           const actionPayload = { action: 'saveDailyReport', data: payloadData };
 
-          // লোকাল ব্যাকআপে সংরক্ষণ (একই তারিখে দ্বিতীয় রিপোর্ট যুক্ত না করে আপডেট)
           const newSnap = {
             sheetName: targetSheetName,
             sheetRow: targetSheetRow,
             reportId: targetReportId,
-            reportDate: this.reportDate,
+            reportDate: exactSelectedDate,
             savedAt: this.toBnNum(new Date().toLocaleString('bn-BD')),
             pendingSync: !(this.scriptUrl && navigator.onLine),
             snapshot: {
-              reportDate: this.reportDate,
+              reportDate: exactSelectedDate,
+              createdByUsername: payloadData.createdByUsername,
+              createdByName: payloadData.createdByName,
               masterSnapshot: payloadData.masterSnapshot,
               dailySnapshot: payloadData.dailySnapshot,
-              signature: this.signatureLines
+              signature: [...completeSignature],
+              signed: Boolean(existingSameDateReport?.snapshot?.signed || this.editingReportMeta?.signed)
             }
           };
 
-          // একই তারিখের সব পুরোনো এন্ট্রি ফিল্টার করে শুধুমাত্র একটি আপডেটেড রেকর্ড রাখা
-          const sameDateIdx = this.savedReports.findIndex(r => r.reportDate === this.reportDate);
+          const sameDateIdx = this.savedReports.findIndex(r => this.normalizeDateStr(r.reportDate) === exactSelectedDate);
           if (sameDateIdx > -1) {
             this.savedReports[sameDateIdx] = newSnap;
-            this.savedReports = this.savedReports.filter((r, idx) => r.reportDate !== this.reportDate || idx === sameDateIdx);
+            this.savedReports = this.savedReports.filter((r, idx) => this.normalizeDateStr(r.reportDate) !== exactSelectedDate || idx === sameDateIdx);
           } else if (this.editingReportMeta) {
             const idx = this.savedReports.findIndex(r => r.reportId === this.editingReportMeta.reportId);
             if (idx > -1) {
@@ -1956,18 +2784,18 @@
           }
           this.saveLocalBackup();
 
-          const bnDateStr = this.formatBnDate(this.reportDate);
+          const bnDateStr = this.formatBnDate(exactSelectedDate);
 
           if (this.scriptUrl && navigator.onLine) {
             this.isLoading = true;
             try {
               const data = await this.apiCall(actionPayload);
               this.applyServerData(data);
-              // সার্ভার থেকে আসা ডাটাতেও যেন একই তারিখের ডুপ্লিকেট না থাকে তা নিশ্চিত করা
               const seenDates = new Set();
               this.savedReports = this.savedReports.filter(r => {
-                if (seenDates.has(r.reportDate)) return false;
-                seenDates.add(r.reportDate);
+                const normD = this.normalizeDateStr(r.reportDate);
+                if (seenDates.has(normD)) return false;
+                seenDates.add(normD);
                 return true;
               });
               this.saveLocalBackup();
@@ -1975,7 +2803,7 @@
               if (isDuplicateDate) {
                 this.showToast(`সতর্কতা: ${bnDateStr} তারিখের রিপোর্ট পূর্বেই যুক্ত ছিল! ডুপ্লিকেট যুক্ত না করে উক্ত তারিখের তথ্য সার্ভারে আপডেট করা হয়েছে।`, 'warning', 5500);
               } else {
-                this.showToast('দৈনিক রিপোর্ট তারিখ অনুযায়ী সার্ভার এ সংরক্ষিত হয়েছে!', 'success');
+                this.showToast(`${bnDateStr} তারিখের দৈনিক রিপোর্ট সঠিকভাবে সার্ভারে সংরক্ষিত হয়েছে!`, 'success');
               }
               this.activeTab = 'saved_reports';
             } catch (err) {
@@ -1999,17 +2827,31 @@
               this.showToast('রিপোর্ট ব্যাকআপ নেওয়া হয়েছে! ইন্টারনেট কানেক্ট হলে সার্ভারে এ যুক্ত হবে।', 'success');
             }
             this.activeTab = 'saved_reports';
+            this.isLoading = false;
           }
         },
 
         loadReportForEdit(rpt) {
-          this.reportDate = rpt.reportDate;
+          if (rpt?.snapshot?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট এডিট করা যাবে না।', 'error'); return; }
+          this.reportDate = this.normalizeDateStr(rpt.reportDate);
           this.dailyForm = JSON.parse(JSON.stringify(rpt.snapshot.dailySnapshot));
-          if (rpt.snapshot.signature) this.signatureLines = this.normalizeSignatureLines(rpt.snapshot.signature);
+          if (Array.isArray(rpt.snapshot.signature)) {
+            this.signatureLines = this.normalizeSignatureLines(rpt.snapshot.signature);
+            const matched = this.savedOfficers.find(o =>
+              o.name === this.signatureLines[0] &&
+              o.bp === this.signatureLines[1] &&
+              o.designation === this.signatureLines[2] &&
+              o.unit === this.signatureLines[3]
+            );
+            this.selectedOfficerId = matched ? matched.id : '';
+          }
           this.editingReportMeta = {
             reportId: rpt.reportId,
             sheetName: rpt.sheetName,
-            sheetRow: rpt.sheetRow
+            sheetRow: rpt.sheetRow,
+            createdByUsername: rpt.snapshot?.createdByUsername || '',
+            createdByName: rpt.snapshot?.createdByName || '',
+            signed: Boolean(rpt.snapshot?.signed)
           };
           this.recalculateAllLogic();
           this.activeTab = 'daily_entry';
@@ -2018,14 +2860,33 @@
 
         resetDailyForm() {
           this.editingReportMeta = null;
-          this.reportDate = new Date().toISOString().split('T')[0];
+          this.reportDate = getLocalTodayStr();
           this.buildDefaultDailyTemplate();
           this.recalculateAllLogic();
           this.saveLocalBackup();
           this.showToast('ফর্ম রিসেট করা হয়েছে।', 'info');
         },
 
+        async signSavedReport(rpt) {
+          if (!rpt || rpt.snapshot?.signed) return;
+          const confirmed = await this.showConfirmToast('রিপোর্টটি স্বাক্ষরিত হিসেবে চূড়ান্ত করলে এডিট ও ডিলিট বন্ধ হয়ে যাবে। নিশ্চিত?', 'স্বাক্ষরিত করুন', 'বাতিল', 'warning');
+          if (!confirmed) return;
+          rpt.snapshot.signed = true;
+          this.saveLocalBackup();
+          const payload = { action: 'signSavedReport', sheetName: rpt.sheetName, reportId: rpt.reportId };
+          if (this.scriptUrl && navigator.onLine) {
+            this.isLoading = true;
+            try { const data = await this.apiCall(payload); this.applyServerData(data); this.showToast('রিপোর্ট স্বাক্ষরিত হিসেবে চূড়ান্ত হয়েছে।', 'success'); }
+            catch (err) { this.enqueueOfflineAction(payload); this.showToast('লোকাল ব্যাকআপে স্বাক্ষরিত হয়েছে; নেটওয়ার্ক ফিরলে সার্ভারে আপডেট হবে।', 'info'); }
+            finally { this.isLoading = false; }
+          } else {
+            if (this.scriptUrl) this.enqueueOfflineAction(payload);
+            this.showToast('রিপোর্ট লোকাল ব্যাকআপে স্বাক্ষরিত হিসেবে চূড়ান্ত হয়েছে।', 'info');
+          }
+        },
+
         async deleteSavedReport(rpt) {
+          if (rpt?.snapshot?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট ডিলিট করা যাবে না।', 'error'); return; }
           const confirmed = await this.showConfirmToast(`আপনি কি ${this.formatBnDate(rpt.reportDate)} তারিখের রিপোর্টটি ডিলিট করতে চান?`, 'ডিলিট করুন', 'বাতিল', 'warning');
           if (!confirmed) return;
 
@@ -2057,7 +2918,10 @@
         },
 
         previewAndPrintReport(rpt) {
-          this.printPreviewReport = rpt;
+          const cloned = JSON.parse(JSON.stringify(rpt));
+          if (!cloned.snapshot) cloned.snapshot = {};
+          cloned.snapshot.signature = this.getCompleteReportSignatureLines(cloned);
+          this.printPreviewReport = cloned;
         },
 
         // হোয়াটসঅ্যাপে দৈনিক রিপোর্ট শেয়ার ফাংশন (সম্পূর্ণ বাংলা সংখ্যায়)
@@ -2066,7 +2930,7 @@
           const dateBn = this.formatBnDate(rpt.reportDate);
           const masterRows = rpt.snapshot.masterSnapshot?.rows || [];
           const dailyRows = rpt.snapshot.dailySnapshot?.rows || [];
-          const sigs = rpt.snapshot.signature || this.signatureLines;
+          const sigs = this.getCompleteReportSignatureLines(rpt);
 
           let lines = [];
           lines.push(`*বাংলাদেশ পুলিশ*`);
@@ -2116,24 +2980,12 @@
 
         formatBnDate(isoDate) {
           if (!isoDate) return '';
-          const raw = String(isoDate).trim();
-          const dateOnly = raw.includes('T') ? raw.split('T')[0] : (raw.includes(' ') ? raw.split(' ')[0] : raw);
-          const parts = dateOnly.split('-');
+          const norm = this.normalizeDateStr(isoDate);
+          const parts = norm.split('-');
           if (parts.length === 3 && parts[0].length === 4) {
             return `${this.toBnNum(parts[2])}/${this.toBnNum(parts[1])}/${this.toBnNum(parts[0])}`;
           }
-          const slashParts = dateOnly.split('/');
-          if (slashParts.length === 3 && slashParts[2].length === 4) {
-            return `${this.toBnNum(slashParts[0])}/${this.toBnNum(slashParts[1])}/${this.toBnNum(slashParts[2])}`;
-          }
-          const parsed = new Date(raw);
-          if (!isNaN(parsed.getTime())) {
-            const d = String(parsed.getDate()).padStart(2, '0');
-            const m = String(parsed.getMonth() + 1).padStart(2, '0');
-            const y = String(parsed.getFullYear());
-            return `${this.toBnNum(d)}/${this.toBnNum(m)}/${this.toBnNum(y)}`;
-          }
-          return this.toBnNum(dateOnly);
+          return this.toBnNum(norm);
         },
 
         // MODERN CHART.JS RENDERER (বাংলা সংখ্যায় টুলটিপ ও অক্ষ)
