@@ -163,6 +163,9 @@
         color: #000000 !important;
       }
     }
+
+    .leave-bn-digit { font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif !important; font-weight: 900 !important; color: #111827 !important; -webkit-text-stroke: .4px currentColor; text-rendering: geometricPrecision; }
+    @media print { .leave-bn-digit { font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif !important; font-weight: 900 !important; color: #000 !important; -webkit-text-stroke: .5px #000 !important; } }
   </style>
 </head>
 <body x-data="policeForceApp()" x-init="initApp()" class="min-h-screen flex flex-col">
@@ -260,7 +263,7 @@
       </div>
 
       <!-- Mode Switch Tabs: লগইন / সাইন আপ -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 mb-0 rounded-xl border border-slate-200">
+      <div x-show="authMode !== 'change_password'" class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 mb-0 rounded-xl border border-slate-200">
         <button type="button"
                 @click="authMode = 'login'"
                 :class="authMode === 'login' ? 'bg-policeNavy text-policeGold shadow font-bold' : 'text-slate-600 hover:text-policeNavy font-semibold'"
@@ -312,6 +315,12 @@
           <span>লগইন করুন</span>
         </button>
 
+        <div class="pt-1 text-center">
+          <button type="button" @click="passwordChangeForm = { username: loginForm.username || '', oldPassword: '', newPassword: '', confirmPassword: '' }; authMode = 'change_password'" class="text-xs font-bold text-amber-700 hover:text-policeNavy underline underline-offset-4">
+            পাসওয়ার্ড পরিবর্তন করতে এখানে ক্লিক করুন
+          </button>
+        </div>
+
         <div class="pt-2 text-center border-t border-slate-200">
           <p class="text-xs text-slate-500">
             নতুন ইউজার হিসেবে পাসওয়ার্ড সেট করতে চান?
@@ -319,6 +328,41 @@
           </p>
         </div>
       </form>
+
+      <!-- PASSWORD CHANGE: আলাদা স্ক্রিন; লগইন ফর্মের অংশ নয় -->
+      <section x-show="authMode === 'change_password'" x-cloak class="p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <span class="material-symbols-outlined text-2xl">lock_reset</span>
+          </div>
+          <div>
+            <h2 class="font-bold text-base text-policeNavy">পাসওয়ার্ড পরিবর্তন</h2>
+            <p class="text-xs text-slate-500">বর্তমান পাসওয়ার্ড যাচাই করে নতুন পাসওয়ার্ড সেট করুন</p>
+          </div>
+        </div>
+        <form @submit.prevent="changePasswordFromLogin()" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">ইউজার নাম</label>
+            <input x-model="passwordChangeForm.username" autocomplete="username" required placeholder="আপনার ইউজার নাম" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-policeNavy focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">বর্তমান পাসওয়ার্ড</label>
+            <input x-model="passwordChangeForm.oldPassword" autocomplete="current-password" required type="password" placeholder="বর্তমান পাসওয়ার্ড লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-policeNavy focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">নতুন পাসওয়ার্ড</label>
+            <input x-model="passwordChangeForm.newPassword" autocomplete="new-password" required minlength="6" type="password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-policeNavy focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-policeNavy mb-1">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+            <input x-model="passwordChangeForm.confirmPassword" autocomplete="new-password" required type="password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-policeNavy focus:outline-none" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-sm shadow-lg border border-policeGold/60">শুধু পাসওয়ার্ড পরিবর্তন করুন</button>
+        </form>
+        <button type="button" @click="authMode = 'login'; passwordChangeForm = { username: '', oldPassword: '', newPassword: '', confirmPassword: '' }" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-policeNavy text-sm font-bold flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">arrow_back</span> লগইন স্ক্রিনে ফিরে যান
+        </button>
+      </section>
 
       <!-- SIGNUP STEP 1: USERNAME + NEW PASSWORD SETUP -->
       <form x-show="authMode === 'signup'" @submit.prevent="initiateNewUserSignup()" class="p-6 space-y-4">
@@ -516,7 +560,7 @@
             <span>জনবলের তথ্য</span>
           </button>
 
-          <button @click="activeTab = 'daily_entry'"
+          <button x-show="currentUser?.role !== 'user'" @click="activeTab = 'daily_entry'"
                   :class="activeTab === 'daily_entry' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
                   class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
             <span class="material-symbols-outlined text-lg">edit_document</span>
@@ -531,6 +575,19 @@
             <span class="px-1.5 py-0.5 text-xs rounded-full bg-policeNavy text-policeGold font-bold" x-text="toBnNum(savedReports.length)"></span>
           </button>
 
+          <button @click="openPersonnelApp()"
+                  :class="activeTab === 'personnel' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+            <span class="material-symbols-outlined text-lg">badge</span>
+            <span>কর্মকর্তা/কর্মচারী সার্ভিস প্রোফাইল</span>
+          </button>
+
+          <button @click="openLeaveScreen()"
+                  :class="activeTab === 'leave_info' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
+                  class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
+            <span class="material-symbols-outlined text-base">event_available</span><span>ছুটির তথ্যাদি</span>
+          </button>
+
           <button @click="openUserProfileModal()"
                   class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap text-policeGold hover:bg-white/10 transition ml-auto">
             <span class="material-symbols-outlined text-lg">account_box</span>
@@ -542,6 +599,212 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 no-print">
+
+      <!-- ========================================================= -->
+      <!-- STANDALONE APP: PERSONNEL & SERVICE PROFILES              -->
+      <!-- ========================================================= -->
+
+      <!-- ========================================================= -->
+      <!-- ছুটির তথ্যাদি: leave register -->
+      <!-- ========================================================= -->
+      <section x-show="activeTab === 'leave_info'" x-transition class="space-y-4 pb-24">
+        <div class="bg-gradient-to-r from-policeNavy via-policeNavyLight to-slate-700 rounded-2xl p-4 sm:p-6 text-white shadow-lg border-b-4 border-policeGold">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-policeGold text-policeNavy flex items-center justify-center"><span class="material-symbols-outlined text-3xl">event_available</span></div>
+              <div><h2 class="text-xl font-bold">ছুটির তথ্যাদি</h2><p class="text-xs text-slate-200">সদস্যভিত্তিক ছুটি, হাজিরার তারিখ ও অনুসন্ধান রেজিস্টার</p></div>
+            </div>
+            <button x-show="canManagePersonnel()" type="button" @click="openLeaveModal()" class="rounded-xl bg-policeGold text-policeNavy px-4 py-2.5 font-bold shadow hover:bg-yellow-300"><span class="material-symbols-outlined align-middle">add_circle</span> নতুন তথ্য যুক্ত করুন</button>
+          </div>
+        </div>
+
+        <div class="sticky top-0 z-30 bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-md p-3">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 items-end">
+            <label class="text-xs font-bold text-slate-700">হাজির হওয়ার তারিখ অনুসন্ধান (এই তারিখ বা পরবর্তী)
+              <input type="date" x-model="leaveSearchDate" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 outline-none">
+            </label>
+            <button type="button" @click="leaveSearchDate = ''" class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold">সব তারিখ</button>
+            <button type="button" @click="loadLeaveRecords()" class="px-4 py-2.5 rounded-lg bg-policeNavy text-white text-sm font-bold"><span class="material-symbols-outlined text-sm align-middle">refresh</span> রিফ্রেশ</button>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">দেখানো হচ্ছে: <b class="leave-bn-digit" x-text="toBnNum(filteredLeaveRecords.length)"></b> টি রেকর্ড</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 border-b bg-slate-50">
+            <div><h3 class="font-bold text-policeNavy">ছুটির রেজিস্টার</h3><p class="text-[11px] text-slate-500">হাজির হওয়ার তারিখ অনুযায়ী স্বয়ংক্রিয়ভাবে সাজানো</p></div>
+            <button type="button" @click="printLeaveRecords()" class="px-4 py-2 rounded-lg bg-policeNavy text-white text-xs font-bold"><span class="material-symbols-outlined text-sm align-middle">print</span> <span x-text="leaveSearchDate ? 'অনুসন্ধানের ফলাফল প্রিন্ট' : 'সব তথ্য প্রিন্ট'"></span></button>
+          </div>
+          <div class="table-responsive-wrapper">
+            <table class="official-table w-full text-xs">
+              <thead><tr class="bg-slate-100">
+                <th>ক্রমিক</th><th>পদবী ও নাম</th><th>বিপি নাম্বার</th><th>ছুটির পরিমাণ</th><th>ছুটি যাওয়ার তারিখ</th><th>হাজির হওয়ার তারিখ</th><th>মন্তব্য</th><th x-show="canManagePersonnel()" class="no-print">অ্যাকশন</th>
+              </tr></thead>
+              <tbody>
+                <template x-for="(item, index) in filteredLeaveRecords" :key="item.id">
+                  <tr>
+                    <td class="leave-bn-digit" x-text="toBnNum(index + 1)"></td>
+                    <td><b x-text="item.designation"></b><br><span x-text="item.name"></span></td>
+                    <td class="leave-bn-digit" x-text="toBnNum(item.bpNumber)"></td><td class="leave-bn-digit" x-text="toBnNum(item.leaveAmount)"></td>
+                    <td class="leave-bn-digit" x-text="formatBnDate(item.leaveDate)"></td><td class="font-bold text-emerald-800 leave-bn-digit" x-text="formatBnDate(item.joiningDate)"></td>
+                    <td><span x-text="item.comment || '—'"></span><span x-show="item.attended" class="ml-1 inline-block rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 font-bold">হাজির সম্পন্ন</span></td>
+                    <td class="no-print whitespace-nowrap" x-show="canManagePersonnel()">
+                      <button x-show="!item.attended && isLeaveAttendanceDue(item)" @click="markLeaveAttendance(item)" class="text-emerald-700 font-bold px-2 py-1">হাজির</button>
+                      <button x-show="!item.attended" @click="editLeaveRecord(item)" class="text-blue-700 font-bold px-2 py-1">এডিট</button>
+                      <button x-show="!item.attended" @click="removeLeaveRecord(item)" class="text-red-700 font-bold px-2 py-1">ডিলিট</button>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="filteredLeaveRecords.length === 0"><td colspan="8" class="text-center py-10 text-slate-500">কোনো ছুটির তথ্য পাওয়া যায়নি।</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating add action -->
+      <button x-show="isAuthenticated && activeTab === 'leave_info' && canManagePersonnel()" @click="openLeaveModal()" type="button" aria-label="নতুন ছুটির তথ্য"
+        class="no-print fixed bottom-6 right-5 z-40 w-14 h-14 rounded-full bg-policeGold text-policeNavy shadow-2xl border-2 border-white flex items-center justify-center hover:scale-105 transition">
+        <span class="material-symbols-outlined text-3xl">add</span>
+      </button>
+
+      <!-- Leave entry popup -->
+      <div x-show="showLeaveModal" x-cloak x-transition.opacity class="no-print fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+        <div @click.outside="showLeaveModal = false" class="w-full max-w-5xl max-h-[94vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200">
+          <div class="sticky top-0 z-10 bg-policeNavy text-white px-4 py-3 flex items-center justify-between">
+            <div><h3 class="font-bold text-lg" x-text="leaveEditingId ? 'ছুটির তথ্য এডিট করুন' : 'নতুন ছুটির তথ্য যুক্ত করুন'"></h3><p class="text-[11px] text-slate-300">প্রতিটি সদস্যের তথ্য আলাদা রেকর্ড হিসেবে সংরক্ষিত হবে</p></div>
+            <button @click="showLeaveModal = false" class="rounded-lg p-2 hover:bg-white/10"><span class="material-symbols-outlined">close</span></button>
+          </div>
+          <div class="p-4 space-y-4">
+            <div x-show="!leaveEditingId" class="rounded-xl border border-slate-200 p-3">
+              <div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-policeNavy">কর্মকর্তা/কর্মচারী নির্বাচন</b><button @click="leaveSelectedBps = personnelRecords.map(p => String(p.bpNumber)) ; syncLeaveDraftMembers()" class="text-xs text-blue-700 font-bold">সব নির্বাচন</button></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
+                <template x-for="person in personnelRecords" :key="person.personnelId || person.bpNumber">
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border text-xs">
+                    <input type="checkbox" :value="String(person.bpNumber)" x-model="leaveSelectedBps" @change="syncLeaveDraftMembers()">
+                    <span><b x-text="person.designation"></b> — <span x-text="person.name"></span><small class="block text-slate-500" x-text="'বিপি: ' + toBnNum(person.bpNumber)"></small></span>
+                  </label>
+                </template>
+              </div>
+              <p x-show="personnelRecords.length === 0" class="text-xs text-amber-700">আগে কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল যুক্ত করুন।</p>
+            </div>
+            <template x-for="(draft, idx) in leaveDrafts" :key="draft.bpNumber">
+              <div class="rounded-xl border border-slate-200 p-3 sm:p-4 space-y-3">
+                <div class="flex justify-between items-center"><h4 class="font-bold text-policeNavy" x-text="toBnNum(idx + 1) + '। ' + draft.designation + ' — ' + draft.name"></h4><span class="text-[10px] text-slate-500" x-text="'বিপি: ' + toBnNum(draft.bpNumber)"></span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <label class="text-xs font-bold text-slate-600">ছুটির পরিমাণ<input x-model="draft.leaveAmount" placeholder="যেমন: ৭ দিন" class="mt-1 w-full rounded-lg border p-2.5 font-normal"></label>
+                  <label class="text-xs font-bold text-slate-600">ছুটি যাওয়ার তারিখ<input type="date" x-model="draft.leaveDate" class="mt-1 w-full rounded-lg border p-2.5 font-normal"></label>
+                  <label class="text-xs font-bold text-slate-600">হাজির হওয়ার তারিখ<input type="date" x-model="draft.joiningDate" class="mt-1 w-full rounded-lg border p-2.5 font-normal"></label>
+                  <label class="text-xs font-bold text-slate-600">মন্তব্য<input x-model="draft.comment" placeholder="মন্তব্য (ঐচ্ছিক)" class="mt-1 w-full rounded-lg border p-2.5 font-normal"></label>
+                </div>
+              </div>
+            </template>
+            <div x-show="leaveEditingId && leaveDrafts.length === 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="text-xs font-bold">ছুটির পরিমাণ<input x-model="leaveEditForm.leaveAmount" class="mt-1 w-full border rounded-lg p-2.5"></label>
+              <label class="text-xs font-bold">ছুটি যাওয়ার তারিখ<input type="date" x-model="leaveEditForm.leaveDate" class="mt-1 w-full border rounded-lg p-2.5"></label>
+              <label class="text-xs font-bold">হাজির হওয়ার তারিখ<input type="date" x-model="leaveEditForm.joiningDate" class="mt-1 w-full border rounded-lg p-2.5"></label>
+              <label class="text-xs font-bold">মন্তব্য<input x-model="leaveEditForm.comment" class="mt-1 w-full border rounded-lg p-2.5"></label>
+            </div>
+            <div class="flex justify-end gap-2 border-t pt-3">
+              <button @click="showLeaveModal = false" class="px-4 py-2 rounded-lg bg-slate-100 font-bold text-sm">বাতিল</button>
+              <button @click="saveLeaveDrafts()" :disabled="leaveSaving" class="px-5 py-2 rounded-lg bg-policeNavy text-policeGold font-bold text-sm disabled:opacity-50" x-text="leaveSaving ? 'সংরক্ষণ হচ্ছে...' : 'সার্ভারে সংরক্ষণ হচ্ছে'"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section x-show="activeTab === 'personnel'" x-transition class="space-y-5">
+        <div class="bg-gradient-to-r from-policeNavy to-policeNavyLight rounded-2xl p-4 sm:p-5 text-white border-b-4 border-policeGold shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-policeGold text-policeNavy flex items-center justify-center"><span class="material-symbols-outlined text-3xl">badge</span></div>
+              <div><h2 class="font-bold text-lg sm:text-xl">কর্মকর্তা/কর্মচারীর তথ্য ও সার্ভিস প্রোফাইল</h2><p class="text-xs text-slate-200">ইউজার পরিচালনা ও পাসওয়ার্ড পরিবর্তন থেকে সম্পূর্ণ আলাদা অ্যাপ্লিকেশন</p></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" @click="loadPersonnelRecords()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">রিফ্রেশ</button>
+              <button type="button" @click="exportPersonnel('excel')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Excel</button>
+              <button type="button" @click="exportPersonnel('word')" class="px-3 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold">Word</button>
+              <button type="button" @click="printPersonnelRecords()" class="px-3 py-2 rounded-lg bg-policeGold text-policeNavy text-xs font-bold">প্রিন্ট</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="font-bold text-policeNavy">কর্মকর্তা/কর্মচারীর তালিকা</h3><p class="text-[11px] text-slate-500">সার্ভারে সংরক্ষিত মোট <span class="font-bold" x-text="toBnNum(personnelRecords.length)"></span> জন</p></div>
+            <button x-show="personnelRecords.length > 0 && canManagePersonnel()" type="button" @click="openNewPersonnelForm()" class="px-4 py-2 rounded-lg bg-policeNavy text-policeGold text-xs font-bold shadow"><span class="material-symbols-outlined text-sm align-middle">person_add</span> নতুন তথ্য যুক্ত করুন</button>
+          </div>
+          <div x-show="personnelRecords.length > 0" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border p-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700"><input type="checkbox" class="rounded" :checked="personnelRecords.length > 0 && selectedPersonnelIds.length === personnelRecords.length" @change="toggleAllPersonnelSelection($event.target.checked)"> সব প্রোফাইল নির্বাচন</label>
+            <span class="text-[11px] text-slate-500" x-text="toBnNum(selectedPersonnelIds.length) + ' টি প্রোফাইল নির্বাচিত — কিছু নির্বাচন না করলে সব প্রোফাইল প্রিন্ট/ডাউনলোড হবে' "></span>
+          </div>
+          <div x-show="personnelRecords.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <template x-for="person in personnelRecords" :key="person.personnelId || person.bpNumber">
+              <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" class="rounded shrink-0" :checked="selectedPersonnelIds.includes(String(person.personnelId || person.bpNumber))" @change="togglePersonnelSelection(person, $event.target.checked)" :aria-label="'নির্বাচন: ' + (person.name || '')">
+                <div class="w-10 h-10 rounded-full bg-policeNavy text-policeGold flex items-center justify-center shrink-0"><span class="material-symbols-outlined">person</span></div>
+                <button type="button" @click="openPersonnelProfile(person)" class="min-w-0 flex-1 text-left"><span class="font-bold text-policeNavy block truncate" x-text="person.name || 'নাম নেই'"></span><span class="text-[11px] text-slate-500 block truncate" x-text="[person.bpNumber, person.designation].filter(Boolean).join(' | ')"></span><span class="text-[10px] text-blue-700 font-bold">প্রোফাইল খুলুন</span></button>
+              </div>
+            </template>
+          </div>
+          <div x-show="personnelRecords.length===0" class="rounded-xl border border-dashed border-policeGold bg-amber-50/60 p-5 text-center">
+            <span class="material-symbols-outlined text-4xl text-policeNavy">person_add</span>
+            <p class="font-bold text-policeNavy mt-1">এখনো কোনো কর্মকর্তা/কর্মচারীর তথ্য যুক্ত করা হয়নি</p>
+            <p class="text-xs text-slate-500 mt-1">প্রথম তথ্য যুক্ত করতে নিচের ফর্মটি পূরণ করুন।</p>
+          </div>
+        </div>
+
+        <div x-show="selectedPersonnel && !personnelFormOpen" x-transition class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 no-print" @click.self="selectedPersonnel = null" @keydown.escape.window="selectedPersonnel = null" role="dialog" aria-modal="true" aria-label="কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল">
+          <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border-2 border-policeGold/70 bg-white p-4 sm:p-5 shadow-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div><h3 class="font-bold text-policeNavy text-lg">কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল</h3><p class="text-[11px] text-slate-500">চাকরি ও ব্যক্তিগত বিবরণী</p></div>
+            <div class="flex flex-wrap gap-2"><button type="button" @click="selectedPersonnel = null" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">বন্ধ করুন</button><button x-show="canManagePersonnel()" type="button" @click="editPersonnelRecord(selectedPersonnel)" class="px-4 py-2 rounded-lg bg-policeNavy text-policeGold text-xs font-bold"><span class="material-symbols-outlined text-sm align-middle">edit</span> এডিট / আপডেট</button><button x-show="canManagePersonnel()" type="button" @click="deletePersonnelRecord(selectedPersonnel)" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-bold"><span class="material-symbols-outlined text-sm align-middle">delete</span> ডিলিট</button></div>
+          </div>
+          <div class="rounded-xl bg-gradient-to-r from-policeNavy to-policeNavyLight text-white p-4 flex items-center gap-3">
+            <div class="w-14 h-14 rounded-full bg-policeGold text-policeNavy flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-3xl">person</span></div>
+            <div class="min-w-0"><div class="text-xs text-policeGold" x-text="selectedPersonnel.designation || 'পদবী উল্লেখ নেই'"></div><h4 class="font-bold text-lg break-words" x-text="selectedPersonnel.name || 'নাম উল্লেখ নেই'"></h4><p class="text-xs text-slate-200" x-text="'বিপি: ' + (selectedPersonnel.bpNumber || '—')"></p></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">কর্মরত জেলা/ইউনিট</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.unitName || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">নিজ জেলা</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.homeDistrict || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">শ্বশুরবাড়ী জেলা</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.inLawsDistrict || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">রেঞ্জে যোগদানের তারিখ</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.rangeJoiningDate || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">চাকুরিতে যোগদানের তারিখ</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.serviceJoiningDate || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">জেলা/ইউনিটে যোগদানের তারিখ</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.unitJoiningDate || '—'"></div></div>
+            <div class="rounded-lg bg-slate-50 border p-3"><div class="text-[11px] text-slate-500">মোবাইল নাম্বার</div><div class="text-sm font-semibold text-slate-800" x-text="selectedPersonnel.mobileNumber || '—'"></div></div>
+          </div>
+          <div class="rounded-xl border p-3"><h5 class="font-bold text-sm text-policeNavy mb-2">পূর্ববর্তী কর্মস্থল</h5><template x-if="(selectedPersonnel.previousWorkplaces || []).filter(w => w.unit).length"><ul class="list-disc pl-5 space-y-1 text-sm text-slate-700"><template x-for="(work,idx) in (selectedPersonnel.previousWorkplaces || []).filter(w => w.unit)" :key="idx"><li x-text="work.unit"></li></template></ul></template><p x-show="!(selectedPersonnel.previousWorkplaces || []).some(w => w.unit)" class="text-sm text-slate-400">তথ্য দেওয়া হয়নি</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="rounded-xl border p-3"><h5 class="font-bold text-sm text-policeNavy mb-1">শিক্ষা</h5><p class="text-sm text-slate-700 whitespace-pre-wrap" x-text="selectedPersonnel.education || 'তথ্য দেওয়া হয়নি'"></p></div><div class="rounded-xl border p-3"><h5 class="font-bold text-sm text-policeNavy mb-1">পুরস্কার</h5><p class="text-sm text-slate-700 whitespace-pre-wrap" x-text="selectedPersonnel.awards || 'তথ্য দেওয়া হয়নি'"></p></div><div class="rounded-xl border p-3"><h5 class="font-bold text-sm text-policeNavy mb-1">শাস্তি সংক্রান্ত তথ্য</h5><p class="text-sm text-slate-700 whitespace-pre-wrap" x-text="selectedPersonnel.discipline || 'তথ্য দেওয়া হয়নি'"></p></div></div>
+          </div>
+        </div>
+
+        <section x-show="canManagePersonnel() && (personnelFormOpen || personnelRecords.length===0)" x-transition class="rounded-2xl border-2 border-policeGold/70 bg-white p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div><h3 class="font-bold text-policeNavy" x-text="personnelForm.personnelId ? 'সার্ভিস প্রোফাইল সম্পাদনা' : 'নতুন সার্ভিস প্রোফাইল যুক্ত করুন'"></h3><p class="text-[11px] text-slate-500">প্রয়োজনীয় তথ্য পূরণ করে Google Sheets-এ সংরক্ষণ করুন</p></div>
+            <button x-show="personnelRecords.length>0" type="button" @click="closePersonnelForm()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">ফর্ম বন্ধ করুন</button>
+          </div>
+          <form @submit.prevent="savePersonnelRecord()" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <input x-model="personnelForm.designation" required placeholder="পদবী" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <input x-model="personnelForm.name" required placeholder="নাম" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <input x-model="personnelForm.unitName" placeholder="কর্মরত জেলা/ইউনিটের নাম" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <input x-model="personnelForm.bpNumber" required placeholder="বিপি" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <input x-model="personnelForm.homeDistrict" placeholder="নিজ জেলা" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <input x-model="personnelForm.inLawsDistrict" placeholder="শ্বশুরবাড়ী জেলা" class="px-3 py-2.5 border rounded-lg text-sm" />
+              <label class="text-xs font-semibold text-slate-600">রেঞ্জে যোগদানের তারিখ<input type="date" x-model="personnelForm.rangeJoiningDate" class="block w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">চাকুরিতে যোগদানের তারিখ<input type="date" x-model="personnelForm.serviceJoiningDate" class="block w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></label>
+              <label class="text-xs font-semibold text-slate-600">জেলা/ইউনিটে যোগদানের তারিখ<input type="date" x-model="personnelForm.unitJoiningDate" class="block w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></label>
+              <input x-model="personnelForm.mobileNumber" placeholder="মোবাইল নাম্বার" class="px-3 py-2.5 border rounded-lg text-sm" />
+            </div>
+            <div class="rounded-xl bg-slate-50 border p-3 space-y-2"><div class="flex justify-between items-center"><span class="text-sm font-bold text-policeNavy">পূর্ববর্তী কর্মস্থল (একাধিক যোগ করা যাবে)</span><button type="button" @click="personnelForm.previousWorkplaces.push({unit:''})" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ কর্মস্থল যোগ</button></div>
+              <template x-for="(work,idx) in personnelForm.previousWorkplaces" :key="idx"><div class="flex items-center gap-2"><input x-model="work.unit" placeholder="পূর্ববর্তী কর্মস্থলের নাম/ইউনিট" class="flex-1 min-w-0 px-3 py-2 border rounded-lg text-sm"/><button type="button" @click="personnelForm.previousWorkplaces.splice(idx,1)" class="px-3 py-2 rounded-lg bg-red-50 text-red-600">×</button></div></template>
+            </div>
+            <textarea x-model="personnelForm.education" rows="2" placeholder="শিক্ষা" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
+            <textarea x-model="personnelForm.awards" rows="2" placeholder="পুরস্কার" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
+            <textarea x-model="personnelForm.discipline" rows="2" placeholder="শাস্তি সংক্রান্ত তথ্য" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
+            <div class="flex flex-wrap justify-end gap-2"><button x-show="personnelRecords.length>0" type="button" @click="closePersonnelForm()" class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">বাতিল</button><button type="submit" class="px-5 py-2.5 rounded-lg bg-policeNavy text-policeGold text-xs font-bold shadow" :disabled="isLoading"><span x-text="isLoading ? 'সংরক্ষণ হচ্ছে...' : 'Google Sheets-এ সংরক্ষণ করুন'"></span></button></div>
+          </form>
+        </section>
+      </section>
 
       <!-- ========================================================= -->
       <!-- TAB 1: মাস্টার ডাটা ("জনবলের তথ্য ") & ANALYTICS GRAPH      -->
@@ -685,11 +948,11 @@
               <p class="text-xs text-slate-300">এখান থেকে তথ্য যুক্ত, এডিট বা ডিলিট করলে তা স্বয়ংক্রিয়ভাবে দৈনিক রিপোর্টে আপডেট হবে</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button @click="openNewRankModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeNavyLight hover:bg-slate-800 text-policeGold border border-policeGold/50 text-xs font-bold transition">
+              <button x-show="currentUser?.role !== 'user'" @click="openNewRankModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeNavyLight hover:bg-slate-800 text-policeGold border border-policeGold/50 text-xs font-bold transition">
                 <span class="material-symbols-outlined text-base">view_column</span>
                 <span>নতুন পদবী/কলাম তৈরি করুন</span>
               </button>
-              <button @click="openMasterModal(null)" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs font-bold shadow transition">
+              <button x-show="currentUser?.role !== 'user'" @click="openMasterModal(null)" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-policeGold hover:bg-policeGoldDark text-policeNavy text-xs font-bold shadow transition">
                 <span class="material-symbols-outlined text-base">add_circle</span>
                 <span>নতুন তথ্য যুক্ত করুন</span>
               </button>
@@ -739,10 +1002,10 @@
                     <td class="px-3 py-2.5 whitespace-nowrap">
                       <template x-if="!String(row.values[0]).includes('সর্বমোট')">
                         <div class="flex items-center justify-center gap-1.5">
-                          <button @click="openMasterModal(row)" title="এডিট করুন" class="p-1.5 rounded-lg bg-blue-50 text-policeNavy hover:bg-policeNavy hover:text-policeGold transition">
+                          <button x-show="currentUser?.role !== 'user'" @click="openMasterModal(row)" title="এডিট করুন" class="p-1.5 rounded-lg bg-blue-50 text-policeNavy hover:bg-policeNavy hover:text-policeGold transition">
                             <span class="material-symbols-outlined text-base">edit</span>
                           </button>
-                          <button @click="deleteMasterRow(row)" title="ডিলিট করুন" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                          <button x-show="currentUser?.role !== 'user'" @click="deleteMasterRow(row)" title="ডিলিট করুন" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
                             <span class="material-symbols-outlined text-base">delete</span>
                           </button>
                         </div>
@@ -762,7 +1025,7 @@
       <!-- ========================================================= -->
       <!-- TAB 2: দৈনিক ছুটি ও অন্যান্য তথ্য (DAILY REPORT GENERATOR)  -->
       <!-- ========================================================= -->
-      <section x-show="activeTab === 'daily_entry'" x-transition class="space-y-6">
+      <section x-show="activeTab === 'daily_entry' && currentUser?.role !== 'user'" x-transition class="space-y-6">
         
         <!-- CONTROL BAR: DATE PICKER & SAVE -->
         <div class="bg-white rounded-2xl shadow-sm border-l-4 border-policeGold p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
@@ -788,7 +1051,7 @@
               নতুন ফর্ম রিসেট
             </button>
 
-            <button @click="saveDailyReportToSheet()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow-md border border-policeGold transition">
+            <button x-show="canSubmitDailyReport()" @click="saveDailyReportToSheet()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow-md border border-policeGold transition">
               <span class="material-symbols-outlined text-lg">save</span>
               <span x-text="editingReportMeta ? 'রিপোর্ট আপডেট করুন' : 'তারিখ অনুযায়ী সেভ করুন'"></span>
             </button>
@@ -802,7 +1065,7 @@
               <span class="material-symbols-outlined text-policeGold text-base">lock</span>
               <span>কর্মরত জনবল (লক করা) - জনবলের তথ্য থেকে অটোমেটিক প্রাপ্ত এবং ছুটি/ডিউটি ও অন্যান্য তথ্য দিন!</span>
             </span>
-            <button @click="addCustomDailyRow()" class="flex items-center gap-1 px-3 py-1 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
+            <button x-show="currentUser?.role !== 'user'" @click="addCustomDailyRow()" class="flex items-center gap-1 px-3 py-1 rounded-lg bg-policeGold text-policeNavy text-xs font-bold hover:bg-policeGoldDark transition">
               <span class="material-symbols-outlined text-sm">add</span>
               <span>নতুন ছুটি/ডিউটি এবং অন্যান্য তথ্যের ধরণ যুক্ত করুন</span>
             </button>
@@ -930,15 +1193,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-center">
-              <button @click="openSignatureModal('add')" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-xs font-bold text-policeNavy shadow-sm transition">
+              <button x-show="currentUser?.role !== 'user'" @click="openSignatureModal('add')" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-policeGold hover:bg-policeGoldDark text-xs font-bold text-policeNavy shadow-sm transition">
                 <span class="material-symbols-outlined text-base">person_add</span>
                 <span>নতুন তথ্য যুক্ত</span>
               </button>
-              <button @click="openSignatureModal('edit')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-policeNavy text-xs font-bold text-policeNavy shadow-sm transition">
+              <button x-show="currentUser?.role !== 'user'" @click="openSignatureModal('edit')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:border-policeNavy text-xs font-bold text-policeNavy shadow-sm transition">
                 <span class="material-symbols-outlined text-base">draw</span>
                 <span>এডিট করুন</span>
               </button>
-              <button @click="deleteSignatureInfo()" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white text-xs font-bold text-red-600 shadow-sm transition">
+              <button x-show="currentUser?.role !== 'user'" @click="deleteSignatureInfo()" class="flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white text-xs font-bold text-red-600 shadow-sm transition">
                 <span class="material-symbols-outlined text-base">delete</span>
                 <span>ডিলিট</span>
               </button>
@@ -979,7 +1242,10 @@
                     <span x-text="toBnNum(rpt.snapshot?.createdByName || rpt.snapshot?.createdByUsername || '')"></span>
                     <span x-show="rpt.snapshot?.createdByUsername && rpt.snapshot?.createdByName" x-text="' (' + rpt.snapshot.createdByUsername + ')'" ></span>
                   </div>
-                  <div x-show="rpt.snapshot?.signed" class="mt-2 inline-block px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">স্বাক্ষরিত —(রিপোর্ট পরিবর্তন যোগ্য নয়)</div>
+                  <div x-show="rpt.snapshot?.supervisorSigned && !rpt.snapshot?.signed" class="mt-2 inline-block px-2 py-1 rounded bg-amber-100 text-amber-800 text-xs font-bold" x-text="hasUnitHeadAccount ? 'Supervisor অনুমোদিত — Unit Head-এর চূড়ান্ত স্বাক্ষর অপেক্ষমাণ' : 'Supervisor অনুমোদিত — Supervisor পরিবর্তন করতে পারবেন'"></div>
+                  <div x-show="rpt.snapshot?.signed" class="mt-2 inline-block px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">Unit Head কর্তৃক চূড়ান্ত স্বাক্ষরিত</div>
+                  <div x-show="rpt.snapshot?.returnedToRole" class="mt-2 inline-block px-2 py-1 rounded bg-orange-100 text-orange-800 text-xs font-bold" x-text="(rpt.snapshot.returnedToRole === 'operator' ? 'Operator' : 'Supervisor') + ' সংশোধনের জন্য ফেরত: ' + (rpt.snapshot.returnReason || '')"></div>
+                  <div x-show="Array.isArray(rpt.snapshot?.returnHistory) && rpt.snapshot.returnHistory.length" class="mt-2 rounded-lg bg-slate-50 border border-slate-200 p-2 text-[10px] text-slate-600"><div class="font-bold mb-1">ফেরত পাঠানোর ইতিহাস</div><template x-for="(entry,idx) in (rpt.snapshot.returnHistory || [])" :key="idx"><div class="py-0.5" x-text="(entry.targetRole === 'operator' ? 'Operator' : 'Supervisor') + ' — ' + (entry.reason || '') + ' (' + (entry.at || '') + ')' "></div></template></div>
                   <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <div class="bg-white p-2 rounded border border-slate-200">
                       <span class="text-slate-500 block">সর্বমোট কর্মরত</span>
@@ -993,7 +1259,9 @@
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-1.5">
-                  <button x-show="!rpt.snapshot?.signed" @click="signSavedReport(rpt)" title="স্বাক্ষরিত হিসেবে চূড়ান্ত করুন" class="px-2 py-2 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-600 hover:text-white text-[11px] font-bold">স্বাক্ষরিত করুন</button>
+                  <button x-show="(!rpt.snapshot?.returnedToRole || rpt.snapshot?.returnedToRole === currentUser?.role) && ((currentUser?.role === 'supervisor' && !rpt.snapshot?.supervisorSigned) || (currentUser?.role === 'unit_head' && rpt.snapshot?.supervisorSigned && !rpt.snapshot?.signed))" @click="signSavedReport(rpt)" :title="currentUser?.role === 'supervisor' ? 'Supervisor অনুমোদন দিন' : 'Unit Head হিসেবে চূড়ান্ত স্বাক্ষর দিন'" class="px-2 py-2 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-600 hover:text-white text-[11px] font-bold" x-text="currentUser?.role === 'supervisor' ? 'Supervisor অনুমোদন' : 'চূড়ান্ত স্বাক্ষর'"></button>
+                  <button x-show="canReturnReport(rpt)" @click="returnSavedReport(rpt, 'supervisor')" title="Supervisor-এর কাছে ফেরত" class="px-2 py-2 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-500 hover:text-white text-[11px] font-bold">Supervisor-এ ফেরত</button>
+                  <button x-show="canReturnReport(rpt)" @click="returnSavedReport(rpt, 'operator')" title="Operator-এর কাছে ফেরত" class="px-2 py-2 rounded-lg bg-orange-100 text-orange-800 hover:bg-orange-500 hover:text-white text-[11px] font-bold">Operator-এ ফেরত</button>
                   <button @click="previewAndPrintReport(rpt)" class="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-policeNavy text-policeGold hover:bg-policeNavyLight text-xs font-bold transition">
                     <span class="material-symbols-outlined text-sm">print</span>
                     <span>প্রিন্ট</span>
@@ -1001,10 +1269,10 @@
                   <button @click="shareReportOnWhatsApp(rpt)" title="হোয়াটসঅ্যাপে শেয়ার করুন" class="p-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center justify-center">
                     <span class="material-symbols-outlined text-base">share</span>
                   </button>
-                  <button x-show="!rpt.snapshot?.signed" @click="loadReportForEdit(rpt)" title="এডিট করুন" class="p-2 rounded-lg bg-amber-100 text-policeNavy hover:bg-policeGold transition">
+                  <button x-show="canEditReport(rpt)" @click="loadReportForEdit(rpt)" title="এডিট করুন" class="p-2 rounded-lg bg-amber-100 text-policeNavy hover:bg-policeGold transition">
                     <span class="material-symbols-outlined text-base">edit</span>
                   </button>
-                  <button x-show="!rpt.snapshot?.signed" @click="deleteSavedReport(rpt)" title="ডিলিট করুন" class="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition">
+                  <button x-show="canDeleteReport(rpt)" @click="deleteSavedReport(rpt)" title="ডিলিট করুন" class="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition">
                     <span class="material-symbols-outlined text-base">delete</span>
                   </button>
                 </div>
@@ -1076,7 +1344,7 @@
 
       <div class="p-5 space-y-5 overflow-y-auto">
         <!-- Add New Pre-Approved Username to Google Sheet ("user" sheet) -->
-        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+        <div x-show="currentUser?.role !== 'user'" class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
           <div>
             <h4 class="text-sm sm:text-base font-bold text-policeNavy flex items-center gap-2">
               <span class="material-symbols-outlined text-policeGold bg-policeNavy p-1 rounded-lg text-base">person_add</span>
@@ -1136,6 +1404,7 @@
               <input x-model="userAdminForm.unitName" placeholder="ইউনিট" class="px-2.5 py-2 border rounded-lg text-xs"/>
               <input x-model="userAdminForm.joiningDate" type="date" placeholder="যোগদানের তারিখ" class="px-2.5 py-2 border rounded-lg text-xs"/>
               <input x-model="userAdminForm.mobileNumber" placeholder="মোবাইল" class="px-2.5 py-2 border rounded-lg text-xs"/>
+              <select x-model="userAdminForm.role" class="px-2.5 py-2 border rounded-lg text-xs"><option value="user">সাধারণ সদস্য</option><option value="operator">Operator</option><option value="supervisor">Supervisor</option><option value="unit_head">Unit Head</option></select>
             </div>
             <div class="flex justify-end gap-2">
               <button type="button" @click="userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' }" class="px-3 py-1.5 bg-slate-200 rounded-lg text-xs font-bold">বাতিল</button>
@@ -1143,6 +1412,8 @@
             </div>
           </div>
         </div>
+
+
       </div>
 
       <div class="bg-slate-50 px-5 py-3 flex items-center justify-between border-t border-slate-200">
@@ -1190,7 +1461,7 @@
           <h1 class="text-xl font-bold font-serif mt-0.5">বাংলাদেশ পুলিশ</h1>
           <h2 class="text-base font-bold">ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h2>
           <div class="mt-2 inline-block px-4 py-1 border border-black font-bold text-sm bg-slate-100">
-             জনবলের তথ্য, দৈনিক ডিউটি/ছুটি/হাজির ও অন্যান্য প্রতিবেদন
+             মর্নিং রিপোর্ট:- জনবলের তথ্য,ডিউটি/ছুটি/হাজির ও অন্যান্য প্রতিবেদন
           </div>
           <div class="flex justify-between text-xs font-bold mt-3 px-1">
             <span></span>
@@ -1379,7 +1650,7 @@
     // আপনার Google Apps Script Web App URL সরাসরি এখানে বসান
     // উদাহরণ: const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
     // =========================================================================
-    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykwRla2mqLBIcMaJdNA7jLJpkw7DDYp-wxDK8OZWKWwTXUsy7n4TpbPJ87jP4cfbrBrg/exec";
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyStmk4emMKeHjpSnSEwYlgbsdYz6OITFiW-Vvk7_WICOgXO3jcf6KyMSbRGLhq5TRyEQ/exec";
 
     const LOCAL_BACKUP_KEY = "istc_nilphamari_local_backup_v1";
     const PENDING_QUEUE_KEY = "istc_nilphamari_pending_queue_v1";
@@ -1412,6 +1683,20 @@
         showLoginPass: false,
         showSignupPass: false,
         loginForm: { username: '', password: '' },
+        passwordChangeForm: { username: '', oldPassword: '', newPassword: '', confirmPassword: '' },
+        personnelRecords: [],
+        selectedPersonnel: null,
+        selectedPersonnelIds: [],
+        leaveRecords: [],
+        leaveSearchDate: '',
+        showLeaveModal: false,
+        leaveSaving: false,
+        leaveEditingId: '',
+        leaveSelectedBps: [],
+        leaveDrafts: [],
+        leaveEditForm: { leaveAmount: '', leaveDate: '', joiningDate: '', comment: '' },
+        personnelFormOpen: true,
+        personnelForm: { personnelId: '', designation: '', name: '', unitName: '', bpNumber: '', homeDistrict: '', inLawsDistrict: '', rangeJoiningDate: '', serviceJoiningDate: '', unitJoiningDate: '', mobileNumber: '', previousWorkplaces: [], education: '', awards: '', discipline: '' },
         signupForm: { username: '', password: '', confirmPassword: '' },
         showSignupProfileModal: false,
         signupProfileForm: {
@@ -1428,7 +1713,7 @@
         showCurrentUserProfileModal: false,
         newPreapprovedUsername: '',
         systemUsersList: [],
-        userAdminForm: { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' },
+        userAdminForm: { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '', role: 'user' },
 
         // ড্যাশবোর্ডে তারিখ অনুযায়ী হাজির, ছুটি ও ডিউটির সারসংক্ষেপ দেখার তারিখ
         dashboardSummaryDate: getLocalTodayStr(),
@@ -1449,7 +1734,7 @@
             "মোট"
           ],
           rows: [
-            { rowIndex: 2, values: ["অনুমোদিত জনবল ", "1", "1", "1", "2", "2", "1", "4", "-", "1", "13"] },
+            { rowIndex: 2, values: ["অনুমোদিত জনবল ", "1", "1", "1", "3", "2", "1", "6", "-", "1", "13"] },
             { rowIndex: 3, values: ["বর্তমান কর্মরত জনবল ", "1", "1", "2", "2", "1", "1", "10", "5", "-", "23"] },
             { rowIndex: 4, values: ["অতিরিক্ত কর্মরত জনবল ", "-", "-", "1", "-", "-", "-", "5", "5", "-", "11"] },
             { rowIndex: 5, values: ["নীলফামারী জেলা হতে সিসি মূলে কর্মরত কর্মরত ", "-", "-", "-", "-", "-", "-", "5", "1", "-", "6"] },
@@ -1472,6 +1757,7 @@
         reportDate: getLocalTodayStr(),
         filterDate: '',
         savedReports: [],
+        hasUnitHeadAccount: false,
         editingReportMeta: null,
         printPreviewReport: null,
 
@@ -1481,6 +1767,18 @@
         getTodayLocalDateStr() {
           return getLocalTodayStr();
         },
+        isOperatorAccount() { return this.currentUser?.role === 'operator'; },
+        canManagePersonnel() { return this.currentUser?.role === 'operator'; },
+        canEditReport(rpt) {
+          const role = this.currentUser?.role || 'user';
+          if (!rpt?.snapshot) return false;
+          if (rpt.snapshot.returnedToRole) return role === rpt.snapshot.returnedToRole;
+          if (rpt.snapshot.supervisorSigned || rpt.snapshot.signed) return this.hasUnitHeadAccount ? role === 'unit_head' : role === 'supervisor';
+          return role === 'operator';
+        },
+        canDeleteReport(rpt) { return this.canEditReport(rpt); },
+        canReturnReport(rpt) { return this.currentUser?.role === 'unit_head' && Boolean(rpt?.snapshot?.supervisorSigned || rpt?.snapshot?.signed); },
+        canSubmitDailyReport() { return this.currentUser?.role === 'operator' || (Boolean(this.editingReportMeta) && ['supervisor','unit_head'].includes(this.currentUser?.role)); },
 
         get masterRankHeaders() {
           return this.master.headers.slice(1, this.master.headers.length - 1);
@@ -1582,6 +1880,9 @@
 
         async initApp() {
           this.restoreAuthSession();
+          // অ্যাপ/ট্যাব বন্ধ বা অন্য পেজে চলে গেলে স্থানীয় সেশন মুছে দিয়ে স্বয়ংক্রিয় লগআউট
+          window.addEventListener('pagehide', () => { try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {} });
+          window.addEventListener('beforeunload', () => { try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {} });
           this.buildDefaultDailyTemplate();
           this.loadLocalBackup();
           this.loadPendingQueue();
@@ -1777,6 +2078,18 @@
           this.showCurrentUserProfileModal = true;
         },
 
+        async openPersonnelApp() {
+          this.activeTab = 'personnel';
+          await this.loadPersonnelRecords();
+        },
+
+        openNewPersonnelForm() { if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল যুক্ত করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; } this.selectedPersonnel = null; this.resetPersonnelForm(); this.personnelFormOpen = true; },
+        closePersonnelForm() { this.personnelFormOpen = false; this.resetPersonnelForm(); },
+        openPersonnelProfile(person) { this.selectedPersonnel = JSON.parse(JSON.stringify(person)); this.personnelFormOpen = false; },
+        togglePersonnelSelection(person, checked) { const id = String(person.personnelId || person.bpNumber); if (checked) { if (!this.selectedPersonnelIds.includes(id)) this.selectedPersonnelIds.push(id); } else { this.selectedPersonnelIds = this.selectedPersonnelIds.filter(x => x !== id); } },
+        toggleAllPersonnelSelection(checked) { this.selectedPersonnelIds = checked ? this.personnelRecords.map(p => String(p.personnelId || p.bpNumber)) : []; },
+        getPersonnelExportRecords() { if (!this.selectedPersonnelIds.length) return this.personnelRecords.slice(); const selected = new Set(this.selectedPersonnelIds); return this.personnelRecords.filter(p => selected.has(String(p.personnelId || p.bpNumber))); },
+
         async openUserProfileModal() {
           this.showUserProfileModal = true;
           if (this.scriptUrl && navigator.onLine) {
@@ -1784,6 +2097,7 @@
               const res = await this.apiCall({ action: 'getAllUsersList' });
               if (res && Array.isArray(res.users)) {
                 this.systemUsersList = res.users;
+                this.hasUnitHeadAccount = this.systemUsersList.some(u => u.role === 'unit_head');
               }
             } catch (e) {
               console.error('Fetch users list error:', e);
@@ -1821,7 +2135,7 @@
         },
 
         startNewSystemUser() {
-          this.userAdminForm = { rowIndex: null, mode: 'add', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+          this.userAdminForm = { rowIndex: null, mode: 'add', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '', role: 'user' };
         },
 
         editSystemUser(u) {
@@ -1835,7 +2149,8 @@
             designation: u.designation || '',
             unitName: u.unitName || '',
             joiningDate: u.joiningDate || '',
-            mobileNumber: u.mobileNumber || ''
+            mobileNumber: u.mobileNumber || '',
+            role: u.role || 'user'
           };
         },
 
@@ -1855,12 +2170,14 @@
               userData: { ...this.userAdminForm, username: this.userAdminForm.username.trim() }
             });
             this.systemUsersList = res.users || [];
+            this.hasUnitHeadAccount = this.systemUsersList.some(u => u.role === 'unit_head');
             if (this.currentUser && this.userAdminForm.rowIndex === this.currentUser.rowIndex && res.actorSessionToken) {
               this.currentUser.username = this.userAdminForm.username;
               this.currentUser.sessionToken = res.actorSessionToken;
+              if (res.actorRole) this.currentUser.role = res.actorRole;
               this.saveAuthSession();
             }
-            this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+            this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '', role: 'user' };
             this.showToast('ইউজার তথ্য Google Sheets-এ আপডেট হয়েছে।', 'success');
           } catch (e) { this.showToast(e.message || 'ইউজার আপডেট ব্যর্থ।', 'error'); }
           finally { this.isLoading = false; }
@@ -1876,10 +2193,70 @@
           try {
             const res = await this.apiCall({ action: 'adminDeleteUser', username: u.username, actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } });
             this.systemUsersList = res.users || [];
-            if (this.userAdminForm.username === u.username) this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '' };
+            this.hasUnitHeadAccount = this.systemUsersList.some(u => u.role === 'unit_head');
+            if (this.userAdminForm.username === u.username) this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '', role: 'user' };
             this.showToast('ইউজার ডিলিট হয়েছে।', 'success');
           } catch (e) { this.showToast(e.message || 'ইউজার ডিলিট ব্যর্থ।', 'error'); }
           finally { this.isLoading = false; }
+        },
+
+        async changePasswordFromLogin() {
+          const f = this.passwordChangeForm;
+          if (!f.username.trim() || !f.oldPassword || !f.newPassword) { this.showToast('সবগুলো তথ্য পূরণ করুন।', 'error'); return; }
+          if (f.newPassword.length < 6) { this.showToast('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', 'error'); return; }
+          if (f.newPassword !== f.confirmPassword) { this.showToast('নতুন পাসওয়ার্ড দুটি মিলছে না।', 'error'); return; }
+          if (!this.scriptUrl || !navigator.onLine) { this.showToast('পাসওয়ার্ড পরিবর্তনে ইন্টারনেট সংযোগ প্রয়োজন।', 'error'); return; }
+          this.isLoading = true;
+          try {
+            await this.apiCall({ action: 'changePassword', username: f.username.trim(), oldPassword: f.oldPassword, newPassword: f.newPassword });
+            const changedUsername = f.username.trim();
+            this.passwordChangeForm = { username: '', oldPassword: '', newPassword: '', confirmPassword: '' };
+            this.loginForm = { username: changedUsername, password: '' };
+            this.authMode = 'login';
+            this.showToast('পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।', 'success');
+          } catch (e) { this.showToast(e.message || 'পাসওয়ার্ড পরিবর্তন করা যায়নি।', 'error'); }
+          finally { this.isLoading = false; }
+        },
+
+        resetPersonnelForm() { this.personnelForm = { personnelId: '', designation: '', name: '', unitName: '', bpNumber: '', homeDistrict: '', inLawsDistrict: '', rangeJoiningDate: '', serviceJoiningDate: '', unitJoiningDate: '', mobileNumber: '', previousWorkplaces: [], education: '', awards: '', discipline: '' }; },
+        editPersonnelRecord(person) { if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল আপডেট করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; } this.personnelForm = { ...this.personnelForm, ...JSON.parse(JSON.stringify(person)), previousWorkplaces: Array.isArray(person.previousWorkplaces) ? JSON.parse(JSON.stringify(person.previousWorkplaces)) : [] }; this.selectedPersonnel = JSON.parse(JSON.stringify(person)); this.personnelFormOpen = true; },
+        async loadPersonnelRecords() {
+          if (!this.scriptUrl || !navigator.onLine) return;
+          try { const r = await this.apiCall({ action: 'getPersonnelRecords', actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } }); this.personnelRecords = Array.isArray(r.records) ? r.records : []; this.selectedPersonnelIds = this.selectedPersonnelIds.filter(id => this.personnelRecords.some(p => String(p.personnelId || p.bpNumber) === id)); this.personnelFormOpen = this.canManagePersonnel() && this.personnelRecords.length === 0; }
+          catch (e) { this.showToast(e.message || 'কর্মীদের তথ্য লোড করা যায়নি।', 'error'); }
+        },
+        async savePersonnelRecord() {
+          if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল যুক্ত বা আপডেট করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; }
+          if (!this.personnelForm.name.trim() || !this.personnelForm.bpNumber.trim()) { this.showToast('নাম ও বিপি আবশ্যক।', 'error'); return; }
+          if (!this.scriptUrl || !navigator.onLine) { this.showToast('তথ্য সংরক্ষণে ইন্টারনেট প্রয়োজন।', 'error'); return; }
+          this.isLoading = true;
+          try { const r = await this.apiCall({ action: 'savePersonnelRecord', record: this.personnelForm, actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } }); this.personnelRecords = r.records || this.personnelRecords; this.selectedPersonnelIds = this.selectedPersonnelIds.filter(id => this.personnelRecords.some(p => String(p.personnelId || p.bpNumber) === id)); const saved = this.personnelRecords.find(x => (x.personnelId && x.personnelId === this.personnelForm.personnelId) || x.bpNumber === this.personnelForm.bpNumber) || { ...this.personnelForm }; this.selectedPersonnel = JSON.parse(JSON.stringify(saved)); this.resetPersonnelForm(); this.personnelFormOpen = false; this.showToast('সার্ভিস প্রোফাইল সংরক্ষিত হয়েছে।', 'success'); }
+          catch (e) { this.showToast(e.message || 'সার্ভিস প্রোফাইল সংরক্ষণ ব্যর্থ।', 'error'); }
+          finally { this.isLoading = false; }
+        },
+        async deletePersonnelRecord(person) {
+          if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল ডিলিট করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; }
+          const ok = await this.showConfirmToast('এই কর্মীর সার্ভিস প্রোফাইল মুছে ফেলবেন?', 'মুছুন', 'বাতিল', 'warning'); if (!ok) return;
+          try { const r = await this.apiCall({ action: 'deletePersonnelRecord', personnelId: person.personnelId, bpNumber: person.bpNumber, actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } }); this.personnelRecords = r.records || this.personnelRecords.filter(x => x.personnelId !== person.personnelId); this.selectedPersonnelIds = this.selectedPersonnelIds.filter(id => id !== String(person.personnelId || person.bpNumber)); if (this.selectedPersonnel && this.selectedPersonnel.personnelId === person.personnelId) this.selectedPersonnel = null; this.resetPersonnelForm(); this.personnelFormOpen = this.personnelRecords.length === 0; this.showToast('কর্মীর তথ্য মুছে ফেলা হয়েছে।', 'success'); }
+          catch (e) { this.showToast(e.message || 'তথ্য মুছতে ব্যর্থ।', 'error'); }
+        },
+        exportPersonnel(format) {
+          const records = this.getPersonnelExportRecords();
+          if (!records.length) { this.showToast('এক্সপোর্ট করার মতো কর্মীর তথ্য নেই।', 'warning'); return; }
+          const fields = [['পদবী','designation'],['নাম','name'],['কর্মরত জেলা/ইউনিট','unitName'],['বিপি','bpNumber'],['নিজ জেলা','homeDistrict'],['শ্বশুরবাড়ী জেলা','inLawsDistrict'],['রেঞ্জে যোগদান','rangeJoiningDate'],['চাকুরিতে যোগদান','serviceJoiningDate'],['ইউনিটে যোগদান','unitJoiningDate'],['মোবাইল','mobileNumber'],['পূর্ববর্তী কর্মস্থল','previousWorkplaces'],['শিক্ষা','education'],['পুরস্কার','awards'],['শাস্তি','discipline']];
+          const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+          const html = '<html><meta charset="utf-8"><body><table border="1"><tr>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'</tr>'+records.map(p=>'<tr>'+fields.map(x=>'<td>'+esc(x[1]==='previousWorkplaces'?(p.previousWorkplaces||[]).map(w=>w.unit).filter(Boolean).join('; '):p[x[1]])+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+          const mime = format === 'word' ? 'application/msword' : 'application/vnd.ms-excel'; const ext = format === 'word' ? 'doc' : 'xls';
+          const url = URL.createObjectURL(new Blob(['\ufeff',html], {type:mime+';charset=utf-8'})); const a=document.createElement('a'); a.href=url; a.download='ISTC_Personnel_Profiles.'+ext; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        },
+        printPersonnelRecords() {
+          const records = this.getPersonnelExportRecords();
+          if (!records.length) { this.showToast('প্রিন্ট করার মতো তথ্য নেই।', 'warning'); return; }
+          const w = window.open('', '_blank'); if (!w) { this.showToast('প্রিন্ট উইন্ডো খুলতে ব্রাউজারের অনুমতি দিন।', 'warning'); return; }
+          const esc = v => String(v ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
+          const cols = [['পদবী','designation'],['নাম','name'],['কর্মরত জেলা/ইউনিট','unitName'],['বিপি','bpNumber'],['নিজ জেলা','homeDistrict'],['শ্বশুরবাড়ী জেলা','inLawsDistrict'],['রেঞ্জে যোগদান','rangeJoiningDate'],['চাকুরিতে যোগদান','serviceJoiningDate'],['ইউনিটে যোগদান','unitJoiningDate'],['মোবাইল','mobileNumber'],['পূর্ববর্তী কর্মস্থল','previousWorkplaces'],['শিক্ষা','education'],['পুরস্কার','awards'],['শাস্তি','discipline']];
+          const rows = records.map(p => '<tr>'+cols.map(c=>'<td>'+esc(c[1]==='previousWorkplaces'?(p.previousWorkplaces||[]).map(x=>x.unit).filter(Boolean).join('; '):p[c[1]])+'</td>').join('')+'</tr>').join('');
+          w.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>কর্মী সার্ভিস প্রোফাইল</title><style>body{font-family:Arial,sans-serif}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #555;padding:5px;text-align:left;vertical-align:top}h2{text-align:center}</style><h2>কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল</h2><table><thead><tr>'+cols.map(c=>'<th>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></html>'); w.document.close(); w.focus(); w.print();
         },
 
         async logoutUser() {
@@ -2057,9 +2434,14 @@
           if (!this.scriptUrl) {
             throw new Error('সার্ভারে যুক্ত করা নেই।');
           }
+          const outgoing = { ...(payload || {}) };
+          const publicActions = ['loginUser', 'checkSignupUsername', 'completeUserSignup', 'changePassword'];
+          if (this.isAuthenticated && this.currentUser && !outgoing.actor && !publicActions.includes(outgoing.action)) {
+            outgoing.actor = { username: this.currentUser.username, sessionToken: this.currentUser.sessionToken };
+          }
           const response = await fetch(this.scriptUrl, {
             method: 'POST',
-            body: JSON.stringify(payload)
+            body: JSON.stringify(outgoing)
           });
           const resJson = await response.json();
           if (resJson.status !== 'success') {
@@ -2073,6 +2455,7 @@
         },
 
         applyServerData(data) {
+          if (data.roleConfiguration && typeof data.roleConfiguration.hasUnitHeadAccount === 'boolean') this.hasUnitHeadAccount = data.roleConfiguration.hasUnitHeadAccount;
           if (data.master) this.master = data.master;
           if (data.dailyTemplate) {
             this.dailyForm.headers = data.dailyTemplate.headers;
@@ -2695,7 +3078,11 @@
         },
 
         async saveDailyReportToSheet() {
-          if (this.editingReportMeta?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট আপডেট করা যাবে না।', 'error'); return; }
+          if (!this.canSubmitDailyReport()) { this.showToast('দৈনিক রিপোর্ট যুক্ত বা আপডেট করার অনুমতি আপনার নেই।', 'error'); return; }
+          if (this.editingReportMeta) {
+            const activeReport = this.savedReports.find(r => r.reportId === this.editingReportMeta.reportId);
+            if (activeReport && !this.canEditReport(activeReport)) { this.showToast('এই রিপোর্ট সম্পাদনার অনুমতি আপনার নেই।', 'error'); return; }
+          }
           if (!this.reportDate) {
             this.showToast('অনুগ্রহ করে তারিখ নির্বাচন করুন।', 'error');
             return;
@@ -2832,7 +3219,7 @@
         },
 
         loadReportForEdit(rpt) {
-          if (rpt?.snapshot?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট এডিট করা যাবে না।', 'error'); return; }
+          if (!this.canEditReport(rpt)) { this.showToast('এই রিপোর্ট সম্পাদনার অনুমতি আপনার নেই।', 'error'); return; }
           this.reportDate = this.normalizeDateStr(rpt.reportDate);
           this.dailyForm = JSON.parse(JSON.stringify(rpt.snapshot.dailySnapshot));
           if (Array.isArray(rpt.snapshot.signature)) {
@@ -2869,24 +3256,43 @@
 
         async signSavedReport(rpt) {
           if (!rpt || rpt.snapshot?.signed) return;
-          const confirmed = await this.showConfirmToast('রিপোর্টটি স্বাক্ষরিত হিসেবে চূড়ান্ত করলে এডিট ও ডিলিট বন্ধ হয়ে যাবে। নিশ্চিত?', 'স্বাক্ষরিত করুন', 'বাতিল', 'warning');
+          const role = this.currentUser?.role || 'user';
+          if (rpt.snapshot?.returnedToRole && rpt.snapshot.returnedToRole !== role) { this.showToast('রিপোর্টটি অন্য দায়িত্বপ্রাপ্ত আইডির কাছে ফেরত রয়েছে।', 'error'); return; }
+          if (!['supervisor', 'unit_head'].includes(role)) { this.showToast('শুধুমাত্র Supervisor অথবা Unit Head অনুমোদন দিতে পারবেন।', 'error'); return; }
+          if (role === 'unit_head' && !rpt.snapshot?.supervisorSigned) { this.showToast('Supervisor অনুমোদনের আগে Unit Head চূড়ান্ত স্বাক্ষর দিতে পারবেন না।', 'warning'); return; }
+          if (!this.scriptUrl || !navigator.onLine) { this.showToast('রিপোর্ট অনুমোদনের জন্য সক্রিয় ইন্টারনেট সংযোগ প্রয়োজন।', 'error'); return; }
+          const prompt = role === 'supervisor' ? 'এই রিপোর্টে Supervisor হিসেবে অনুমোদন দেবেন?' : 'এই রিপোর্টে Unit Head হিসেবে চূড়ান্ত স্বাক্ষর দেবেন? এরপর রিপোর্টটি আর পরিবর্তন বা ডিলিট করা যাবে না।';
+          const confirmed = await this.showConfirmToast(prompt, 'অনুমোদন', 'বাতিল', 'warning');
           if (!confirmed) return;
-          rpt.snapshot.signed = true;
-          this.saveLocalBackup();
           const payload = { action: 'signSavedReport', sheetName: rpt.sheetName, reportId: rpt.reportId };
-          if (this.scriptUrl && navigator.onLine) {
-            this.isLoading = true;
-            try { const data = await this.apiCall(payload); this.applyServerData(data); this.showToast('রিপোর্ট স্বাক্ষরিত হিসেবে চূড়ান্ত হয়েছে।', 'success'); }
-            catch (err) { this.enqueueOfflineAction(payload); this.showToast('লোকাল ব্যাকআপে স্বাক্ষরিত হয়েছে; নেটওয়ার্ক ফিরলে সার্ভারে আপডেট হবে।', 'info'); }
-            finally { this.isLoading = false; }
-          } else {
-            if (this.scriptUrl) this.enqueueOfflineAction(payload);
-            this.showToast('রিপোর্ট লোকাল ব্যাকআপে স্বাক্ষরিত হিসেবে চূড়ান্ত হয়েছে।', 'info');
-          }
+          this.isLoading = true;
+          try {
+            const data = await this.apiCall(payload);
+            this.applyServerData(data);
+            this.showToast(role === 'supervisor' ? 'Supervisor অনুমোদন সংরক্ষিত হয়েছে। এখন Unit Head রিপোর্টটি দেখতে পারবেন।' : 'Unit Head-এর চূড়ান্ত স্বাক্ষর সংরক্ষিত হয়েছে।', 'success', 5500);
+          } catch (err) { this.showToast(err.message || 'রিপোর্ট অনুমোদন ব্যর্থ হয়েছে।', 'error', 5500); }
+          finally { this.isLoading = false; }
+        },
+
+        async returnSavedReport(rpt, targetRole) {
+          if (!this.canReturnReport(rpt)) { this.showToast('রিপোর্ট ফেরত দেওয়ার অনুমতি শুধু Unit Head-এর রয়েছে।', 'error'); return; }
+          const targetLabel = targetRole === 'operator' ? 'Operator' : 'Supervisor';
+          const reason = window.prompt(targetLabel + '-এর কাছে ফেরত দেওয়ার কারণ লিখুন:');
+          if (reason === null) return;
+          if (!String(reason).trim()) { this.showToast('ফেরত দেওয়ার কারণ লিখতে হবে।', 'warning'); return; }
+          const confirmed = await this.showConfirmToast('রিপোর্টটি ' + targetLabel + '-এর কাছে সংশোধনের জন্য ফেরত দেবেন?', 'ফেরত দিন', 'বাতিল', 'warning');
+          if (!confirmed) return;
+          this.isLoading = true;
+          try {
+            const data = await this.apiCall({ action: 'returnSavedReport', sheetName: rpt.sheetName, reportId: rpt.reportId, targetRole, reason: String(reason).trim() });
+            this.applyServerData(data);
+            this.showToast('রিপোর্ট ' + targetLabel + '-এর কাছে ফেরত পাঠানো হয়েছে।', 'success');
+          } catch (e) { this.showToast(e.message || 'রিপোর্ট ফেরত পাঠানো যায়নি।', 'error'); }
+          finally { this.isLoading = false; }
         },
 
         async deleteSavedReport(rpt) {
-          if (rpt?.snapshot?.signed) { this.showToast('স্বাক্ষরিত রিপোর্ট ডিলিট করা যাবে না।', 'error'); return; }
+          if (!this.canDeleteReport(rpt)) { this.showToast('এই রিপোর্ট ডিলিট করার অনুমতি আপনার নেই।', 'error'); return; }
           const confirmed = await this.showConfirmToast(`আপনি কি ${this.formatBnDate(rpt.reportDate)} তারিখের রিপোর্টটি ডিলিট করতে চান?`, 'ডিলিট করুন', 'বাতিল', 'warning');
           if (!confirmed) return;
 
@@ -2986,6 +3392,107 @@
             return `${this.toBnNum(parts[2])}/${this.toBnNum(parts[1])}/${this.toBnNum(parts[0])}`;
           }
           return this.toBnNum(norm);
+        },
+
+        get filteredLeaveRecords() {
+          const cutoff = this.leaveSearchDate || '';
+          return (this.leaveRecords || []).filter(r => !cutoff || String(r.joiningDate || '') >= cutoff)
+            .slice().sort((a,b) => String(a.joiningDate).localeCompare(String(b.joiningDate)) || String(a.name).localeCompare(String(b.name), 'bn'));
+        },
+
+        async openLeaveScreen() {
+          this.activeTab = 'leave_info';
+          await Promise.all([this.loadPersonnelRecords(), this.loadLeaveRecords()]);
+        },
+
+        async loadLeaveRecords() {
+          try {
+            const data = await this.apiCall({ action: 'getLeaveRecords' });
+            this.leaveRecords = data.records || [];
+          } catch (err) { this.showToast(err.message || 'ছুটির তথ্য লোড করা যায়নি', 'error'); }
+        },
+
+        openLeaveModal() {
+          if (!this.canManagePersonnel()) { this.showToast('ছুটির তথ্য যুক্ত বা পরিবর্তনের অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; }
+          this.leaveEditingId = '';
+          this.leaveSelectedBps = [];
+          this.leaveDrafts = [];
+          this.leaveEditForm = { leaveAmount: '', leaveDate: '', joiningDate: '', comment: '' };
+          this.showLeaveModal = true;
+          if (!this.personnelRecords.length) this.loadPersonnelRecords();
+        },
+
+        syncLeaveDraftMembers() {
+          const existing = new Map((this.leaveDrafts || []).map(d => [String(d.bpNumber), d]));
+          this.leaveDrafts = this.leaveSelectedBps.map(bp => {
+            if (existing.has(String(bp))) return existing.get(String(bp));
+            const p = this.personnelRecords.find(x => String(x.bpNumber) === String(bp));
+            return p ? { id: '', designation: p.designation || '', name: p.name || '', bpNumber: String(p.bpNumber || ''),
+              leaveAmount: '', leaveDate: '', joiningDate: '', comment: '' } : null;
+          }).filter(Boolean);
+        },
+
+        async saveLeaveDrafts() {
+          if (!this.canManagePersonnel()) { this.showToast('ছুটির তথ্য সংরক্ষণের অনুমতি নেই।', 'error'); return; }
+          if (this.leaveSaving) return;
+          const drafts = this.leaveEditingId ? [{ ...this.leaveEditForm, id: this.leaveEditingId }] : this.leaveDrafts;
+          if (!drafts.length) { this.showToast('কমপক্ষে একজন সদস্য নির্বাচন করুন।', 'error'); return; }
+          this.leaveSaving = true;
+          try {
+            for (const d of drafts) {
+              const p = this.leaveEditingId ? (this.leaveRecords.find(x => x.id === this.leaveEditingId) || {}) : d;
+              await this.apiCall({ action: 'saveLeaveRecord', record: { ...p, ...d } });
+            }
+            await this.loadLeaveRecords();
+            this.showLeaveModal = false;
+            this.showToast('ছুটির তথ্য Google Sheets-এ সংরক্ষিত হয়েছে।', 'success');
+          } catch (err) { this.showToast(err.message || 'সংরক্ষণ করা যায়নি', 'error'); }
+          finally { this.leaveSaving = false; }
+        },
+
+        editLeaveRecord(item) {
+          if (!this.canManagePersonnel() || item.attended) { this.showToast('হাজির সম্পন্ন তথ্য এডিট করা যাবে না।', 'error'); return; }
+          this.leaveEditingId = item.id;
+          this.leaveDrafts = [];
+          this.leaveEditForm = { leaveAmount: item.leaveAmount || '', leaveDate: item.leaveDate || '', joiningDate: item.joiningDate || '', comment: item.comment || '' };
+          this.showLeaveModal = true;
+        },
+
+        async removeLeaveRecord(item) {
+          if (!this.canManagePersonnel() || item.attended) { this.showToast('হাজির সম্পন্ন তথ্য ডিলিট করা যাবে না।', 'error'); return; }
+          if (!confirm('এই সদস্যের ছুটির তথ্য ডিলিট করতে চান?')) return;
+          try {
+            const data = await this.apiCall({ action: 'deleteLeaveRecord', recordId: item.id });
+            this.leaveRecords = data.records || [];
+            this.showToast('তথ্য ডিলিট হয়েছে।', 'success');
+          } catch (err) { this.showToast(err.message || 'ডিলিট করা যায়নি', 'error'); }
+        },
+
+        isLeaveAttendanceDue(item) {
+          const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+          return !!item.joiningDate && String(item.joiningDate) <= today;
+        },
+
+        async markLeaveAttendance(item) {
+          if (!this.canManagePersonnel() || item.attended || !this.isLeaveAttendanceDue(item)) return;
+          if (!confirm(`${item.name} — হাজিরা সম্পন্ন হিসেবে চিহ্নিত করবেন? এরপর তথ্য এডিট/ডিলিট করা যাবে না।`)) return;
+          try {
+            const data = await this.apiCall({ action: 'markLeaveAttendance', recordId: item.id });
+            this.leaveRecords = data.records || [];
+            this.showToast('হাজিরা সম্পন্ন হয়েছে; তথ্যটি লক করা হয়েছে।', 'success');
+          } catch (err) { this.showToast(err.message || 'হাজিরা চিহ্নিত করা যায়নি', 'error'); }
+        },
+
+        printLeaveRecords() {
+          const rows = this.filteredLeaveRecords;
+          const printedAt = new Intl.DateTimeFormat('bn-BD', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' }).format(new Date());
+          const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const bnDate = v => this.formatBnDate(v);
+          const body = rows.map((r,i) => `<tr><td>${this.toBnNum(i+1)}</td><td><b>${esc(r.designation)}</b><br>${esc(r.name)}</td><td>${this.toBnNum(esc(r.bpNumber))}</td><td>${esc(r.leaveAmount)}</td><td>${bnDate(r.leaveDate)}</td><td>${bnDate(r.joiningDate)}</td><td>${esc(r.comment || '—')}${r.attended ? '<br><b>হাজির সম্পন্ন</b>' : ''}</td></tr>`).join('');
+          const win = window.open('', '_blank');
+          if (!win) { this.showToast('প্রিন্ট উইন্ডো ব্লক হয়েছে; পপআপ অনুমতি দিন।', 'error'); return; }
+          win.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>ছুটির তথ্যাদি</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet"><style>body{font-family:'Hind Siliguri',sans-serif;color:#111;padding:18px}.bn-num{font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.55px #000;color:#000}h2,p{text-align:center;margin:3px}table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px}th,td{border:1px solid #333;padding:7px;text-align:center}th{background:#e8edf4;font-weight:700}td:nth-child(2){text-align:left}td:first-child,td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6){font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.4px #000}@page{size:A4 landscape;margin:12mm}</style></head><body><h2>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</h2><h2>বাংলাদেশ পুলিশ</h2><h2>ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h2><p><b>ছুটির তথ্যাদি</b></p><p>প্রিন্টের তারিখ: <strong class="bn-num">${printedAt}</strong></p><p>মোট রেকর্ড: <strong class="bn-num">${this.toBnNum(rows.length)}</strong></p><table><thead><tr><th>ক্রমিক</th><th>পদবী ও নাম</th><th>বিপি নাম্বার</th><th>ছুটির পরিমাণ</th><th>ছুটি যাওয়ার তারিখ</th><th>হাজির হওয়ার তারিখ</th><th>মন্তব্য/হাজিরা</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>{window.print()}<\/script></body></html>`);
+          win.document.close();
         },
 
         // MODERN CHART.JS RENDERER (বাংলা সংখ্যায় টুলটিপ ও অক্ষ)
