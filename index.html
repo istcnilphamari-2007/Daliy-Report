@@ -186,14 +186,14 @@
     </div>
     <span class="px-3 py-0.5 text-xs font-bold bg-policeGold text-policeNavy rounded-full mb-2">বাংলাদেশ পুলিশ</span>
     <h2 class="text-lg sm:text-xl font-bold text-white">ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h2>
-    <p class="text-sm text-policeGold mt-1 font-medium">তথ্য লোড ও আপডেট হচ্ছে...</p>
+    <p class="text-sm text-policeGold mt-1 font-medium">Loading...</p>
     <div class="w-48 h-1.5 bg-policeNavyLight rounded-full overflow-hidden mt-4">
       <div class="h-full bg-policeGold animate-pulse w-3/4 rounded-full"></div>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION SYSTEM -->
-  <div class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print">
+  <div class="fixed top-4 right-4 z-[110] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print">
     <template x-for="toast in toasts" :key="toast.id">
       <div x-show="toast.visible"
            x-transition:enter="transition ease-out duration-300"
@@ -218,10 +218,13 @@
             <span class="material-symbols-outlined text-base">close</span>
           </button>
         </div>
-        <template x-if="toast.isConfirm">
+        <template x-if="toast.isPrompt">
+          <input x-model="toast.promptValue" @keydown.enter.prevent="resolveConfirmToast(toast, true)" :placeholder="toast.placeholder || 'এখানে লিখুন'" class="w-full rounded-lg bg-white text-slate-900 border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-policeGold" />
+        </template>
+        <template x-if="toast.isConfirm || toast.isPrompt">
           <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-white/15">
             <button @click="resolveConfirmToast(toast, false)" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition" x-text="toast.cancelText || 'বাতিল'"></button>
-            <button @click="resolveConfirmToast(toast, true)" class="px-3 py-1 rounded-lg bg-policeGold hover:bg-amber-400 text-policeNavy text-xs font-bold shadow transition" x-text="toast.confirmText || 'নিশ্চিত করুন'"></button>
+            <button @click="resolveConfirmToast(toast, true)" :disabled="toast.isPrompt && !String(toast.promptValue || '').trim()" class="px-3 py-1 rounded-lg bg-policeGold hover:bg-amber-400 text-policeNavy text-xs font-bold shadow transition disabled:opacity-50" x-text="toast.confirmText || 'নিশ্চিত করুন'"></button>
           </div>
         </template>
       </div>
@@ -560,7 +563,7 @@
             <span>জনবলের তথ্য</span>
           </button>
 
-          <button x-show="currentUser?.role !== 'user'" @click="activeTab = 'daily_entry'"
+          <button x-show="! ['user', 'unit_head'].includes(currentUser?.role)" @click="activeTab = 'daily_entry'"
                   :class="activeTab === 'daily_entry' ? 'bg-policeGold text-policeNavy font-bold shadow' : 'text-slate-200 hover:bg-white/10'"
                   class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition">
             <span class="material-symbols-outlined text-lg">edit_document</span>
@@ -648,7 +651,7 @@
                     <td class="leave-bn-digit" x-text="formatBnDate(item.leaveDate)"></td><td class="font-bold text-emerald-800 leave-bn-digit" x-text="formatBnDate(item.joiningDate)"></td>
                     <td><span x-text="item.comment || '—'"></span><span x-show="item.attended" class="ml-1 inline-block rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 font-bold">হাজির সম্পন্ন</span></td>
                     <td class="no-print whitespace-nowrap" x-show="canManagePersonnel()">
-                      <button x-show="!item.attended && isLeaveAttendanceDue(item)" @click="markLeaveAttendance(item)" class="text-emerald-700 font-bold px-2 py-1">হাজির</button>
+                      <button x-show="!item.attended && isLeaveAttendanceDue(item)" @click="markLeaveAttendance(item)" title="হাজিরা সম্পন্ন করে রেকর্ড লক করুন" class="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">how_to_reg</span> হাজির</button>
                       <button x-show="!item.attended" @click="editLeaveRecord(item)" class="text-blue-700 font-bold px-2 py-1">এডিট</button>
                       <button x-show="!item.attended" @click="removeLeaveRecord(item)" class="text-red-700 font-bold px-2 py-1">ডিলিট</button>
                     </td>
@@ -676,7 +679,7 @@
           </div>
           <div class="p-4 space-y-4">
             <div x-show="!leaveEditingId" class="rounded-xl border border-slate-200 p-3">
-              <div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-policeNavy">কর্মকর্তা/কর্মচারী নির্বাচন</b><button @click="leaveSelectedBps = personnelRecords.map(p => String(p.bpNumber)) ; syncLeaveDraftMembers()" class="text-xs text-blue-700 font-bold">সব নির্বাচন</button></div>
+              <div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-policeNavy">কর্মকর্তা/কর্মচারী নির্বাচন করুন</b><button @click="leaveSelectedBps = personnelRecords.map(p => String(p.bpNumber)) ; syncLeaveDraftMembers()" class="text-xs text-blue-700 font-bold">সব নির্বাচন করুন</button></div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
                 <template x-for="person in personnelRecords" :key="person.personnelId || person.bpNumber">
                   <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border text-xs">
@@ -685,7 +688,7 @@
                   </label>
                 </template>
               </div>
-              <p x-show="personnelRecords.length === 0" class="text-xs text-amber-700">আগে কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল যুক্ত করুন।</p>
+              <p x-show="personnelRecords.length === 0" class="text-xs text-amber-700"> কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল যুক্ত করুন।</p>
             </div>
             <template x-for="(draft, idx) in leaveDrafts" :key="draft.bpNumber">
               <div class="rounded-xl border border-slate-200 p-3 sm:p-4 space-y-3">
@@ -706,7 +709,7 @@
             </div>
             <div class="flex justify-end gap-2 border-t pt-3">
               <button @click="showLeaveModal = false" class="px-4 py-2 rounded-lg bg-slate-100 font-bold text-sm">বাতিল</button>
-              <button @click="saveLeaveDrafts()" :disabled="leaveSaving" class="px-5 py-2 rounded-lg bg-policeNavy text-policeGold font-bold text-sm disabled:opacity-50" x-text="leaveSaving ? 'সংরক্ষণ হচ্ছে...' : 'সার্ভারে সংরক্ষণ হচ্ছে'"></button>
+              <button @click="saveLeaveDrafts()" :disabled="leaveSaving" class="px-5 py-2 rounded-lg bg-policeNavy text-policeGold font-bold text-sm disabled:opacity-50" x-text="leaveSaving ? 'সংরক্ষণ হচ্ছে...' : ' সংরক্ষণ করুন'"></button>
             </div>
           </div>
         </div>
@@ -717,20 +720,20 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-xl bg-policeGold text-policeNavy flex items-center justify-center"><span class="material-symbols-outlined text-3xl">badge</span></div>
-              <div><h2 class="font-bold text-lg sm:text-xl">কর্মকর্তা/কর্মচারীর তথ্য ও সার্ভিস প্রোফাইল</h2><p class="text-xs text-slate-200">ইউজার পরিচালনা ও পাসওয়ার্ড পরিবর্তন থেকে সম্পূর্ণ আলাদা অ্যাপ্লিকেশন</p></div>
+              <div><h2 class="font-bold text-lg sm:text-xl">কর্মকর্তা/কর্মচারীর তথ্য ও সার্ভিস প্রোফাইল</h2><p class="text-xs text-slate-200">ইউজার পরিচালনা ও পাসওয়ার্ড পরিবর্তন থেকে সম্পূর্ণ আলাদা মডিউল</p></div>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" @click="loadPersonnelRecords()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">রিফ্রেশ</button>
+              <button type="button" @click="loadPersonnelRecords()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Refresh</button>
               <button type="button" @click="exportPersonnel('excel')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Excel</button>
               <button type="button" @click="exportPersonnel('word')" class="px-3 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold">Word</button>
-              <button type="button" @click="printPersonnelRecords()" class="px-3 py-2 rounded-lg bg-policeGold text-policeNavy text-xs font-bold">প্রিন্ট</button>
+              <button type="button" @click="printPersonnelRecords()" class="px-3 py-2 rounded-lg bg-policeGold text-policeNavy text-xs font-bold">Print</button>
             </div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 class="font-bold text-policeNavy">কর্মকর্তা/কর্মচারীর তালিকা</h3><p class="text-[11px] text-slate-500">সার্ভারে সংরক্ষিত মোট <span class="font-bold" x-text="toBnNum(personnelRecords.length)"></span> জন</p></div>
+            <div><h3 class="font-bold text-policeNavy">কর্মকর্তা/কর্মচারীর তালিকা</h3><p class="text-[11px] text-slate-500">প্রোফাইল সংরক্ষিত মোট <span class="font-bold" x-text="toBnNum(personnelRecords.length)"></span> জন</p></div>
             <button x-show="personnelRecords.length > 0 && canManagePersonnel()" type="button" @click="openNewPersonnelForm()" class="px-4 py-2 rounded-lg bg-policeNavy text-policeGold text-xs font-bold shadow"><span class="material-symbols-outlined text-sm align-middle">person_add</span> নতুন তথ্য যুক্ত করুন</button>
           </div>
           <div x-show="personnelRecords.length > 0" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border p-2">
@@ -777,9 +780,10 @@
           </div>
         </div>
 
-        <section x-show="canManagePersonnel() && (personnelFormOpen || personnelRecords.length===0)" x-transition class="rounded-2xl border-2 border-policeGold/70 bg-white p-4 sm:p-5 shadow-sm space-y-3">
+        <section x-show="canManagePersonnel() && (personnelFormOpen || personnelRecords.length===0)" x-transition class="fixed inset-0 z-[90] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 no-print" @click.self="personnelRecords.length ? closePersonnelForm() : null" @keydown.escape.window="if (personnelRecords.length) closePersonnelForm()" role="dialog" aria-modal="true" aria-label="কর্মকর্তা/কর্মচারীর তথ্য যুক্ত বা সম্পাদনা">
+          <div class="w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-2xl border-2 border-policeGold/70 bg-white p-4 sm:p-5 shadow-2xl space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-            <div><h3 class="font-bold text-policeNavy" x-text="personnelForm.personnelId ? 'সার্ভিস প্রোফাইল সম্পাদনা' : 'নতুন সার্ভিস প্রোফাইল যুক্ত করুন'"></h3><p class="text-[11px] text-slate-500">প্রয়োজনীয় তথ্য পূরণ করে Google Sheets-এ সংরক্ষণ করুন</p></div>
+            <div><h3 class="font-bold text-policeNavy" x-text="personnelForm.personnelId ? 'সার্ভিস প্রোফাইল সম্পাদনা' : 'নতুন সার্ভিস প্রোফাইল যুক্ত করুন'"></h3><p class="text-[11px] text-slate-500">প্রয়োজনীয় তথ্য পূরণ করে সংরক্ষণ করুন</p></div>
             <button x-show="personnelRecords.length>0" type="button" @click="closePersonnelForm()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">ফর্ম বন্ধ করুন</button>
           </div>
           <form @submit.prevent="savePersonnelRecord()" class="space-y-3">
@@ -801,8 +805,9 @@
             <textarea x-model="personnelForm.education" rows="2" placeholder="শিক্ষা" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
             <textarea x-model="personnelForm.awards" rows="2" placeholder="পুরস্কার" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
             <textarea x-model="personnelForm.discipline" rows="2" placeholder="শাস্তি সংক্রান্ত তথ্য" class="w-full px-3 py-2.5 border rounded-lg text-sm"></textarea>
-            <div class="flex flex-wrap justify-end gap-2"><button x-show="personnelRecords.length>0" type="button" @click="closePersonnelForm()" class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">বাতিল</button><button type="submit" class="px-5 py-2.5 rounded-lg bg-policeNavy text-policeGold text-xs font-bold shadow" :disabled="isLoading"><span x-text="isLoading ? 'সংরক্ষণ হচ্ছে...' : 'Google Sheets-এ সংরক্ষণ করুন'"></span></button></div>
+            <div class="flex flex-wrap justify-end gap-2"><button x-show="personnelRecords.length>0" type="button" @click="closePersonnelForm()" class="px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">বাতিল</button><button type="submit" class="px-5 py-2.5 rounded-lg bg-policeNavy text-policeGold text-xs font-bold shadow" :disabled="isLoading"><span x-text="isLoading ? 'সংরক্ষণ হচ্ছে...' : 'সংরক্ষণ করুন'"></span></button></div>
           </form>
+          </div>
         </section>
       </section>
 
@@ -1025,7 +1030,7 @@
       <!-- ========================================================= -->
       <!-- TAB 2: দৈনিক ছুটি ও অন্যান্য তথ্য (DAILY REPORT GENERATOR)  -->
       <!-- ========================================================= -->
-      <section x-show="activeTab === 'daily_entry' && currentUser?.role !== 'user'" x-transition class="space-y-6">
+      <section x-show="activeTab === 'daily_entry' && currentUser?.role !== 'user' && (currentUser?.role !== 'unit_head' || Boolean(editingReportMeta))" x-transition class="space-y-6">
         
         <!-- CONTROL BAR: DATE PICKER & SAVE -->
         <div class="bg-white rounded-2xl shadow-sm border-l-4 border-policeGold p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
@@ -1053,7 +1058,7 @@
 
             <button x-show="canSubmitDailyReport()" @click="saveDailyReportToSheet()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow-md border border-policeGold transition">
               <span class="material-symbols-outlined text-lg">save</span>
-              <span x-text="editingReportMeta ? 'রিপোর্ট আপডেট করুন' : 'তারিখ অনুযায়ী সেভ করুন'"></span>
+              <span x-text="editingReportMeta ? 'রিপোর্ট আপডেট করুন' : ' রিপোর্ট সংরক্ষণ করুন'"></span>
             </button>
           </div>
         </div>
@@ -1167,7 +1172,7 @@
             <div class="text-xs text-slate-600 flex-1 min-w-[240px]">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="font-bold text-policeNavy">দাখিলকারী কর্মকর্তার তথ্য :</span>
-                <!-- শুধুমাত্র Google Sheets-এ থাকা সংরক্ষিত কর্মকর্তা থেকে সিলেক্ট করার অপশন -->
+                <!-- শুধুমাত্র সার্ভারে-এ থাকা সংরক্ষিত কর্মকর্তা থেকে সিলেক্ট করার অপশন -->
                 <template x-if="savedOfficers.length > 0">
                   <div class="flex items-center gap-1.5">
                     <select :value="selectedOfficerId"
@@ -1221,7 +1226,7 @@
                 <span class="w-2 h-6 bg-policeGold rounded-full inline-block"></span>
                 সংরক্ষিত দৈনিক রিপোর্টসমূহ 
               </h2>
-              <p class="text-xs text-slate-500">যে কোনো তারিখের রিপোর্ট প্রিভিউ, প্রিন্ট, হোয়াটসঅ্যাপে শেয়ার, এডিট বা ডিলিট করুন। এবং রিপোর্ট সমূহ দাখিলকারী কর্মকর্তার স্বাক্ষর হওয়ার পর রিপোর্ট টি স্বাক্ষরিত কররতে স্বাক্ষরিত করুন। বিঃদ্রঃ রিপোর্ট স্বাক্ষরিত করার পর আর পরিবর্তন করা যাবে না। ভালভাবে রিপোর্ট চেক করে স্বাক্ষরিত করুন।</p>
+              <p class="text-xs text-slate-500">যে কোনো তারিখের রিপোর্ট প্রিভিউ, প্রিন্ট, হোয়াটসঅ্যাপে শেয়ার, এডিট বা ডিলিট করুন। এবং রিপোর্ট সমূহ দাখিলকারী কর্মকর্তার স্বাক্ষর হওয়ার পর রিপোর্ট টি স্বাক্ষরিত করতে স্বাক্ষরিত করুন। বিঃদ্রঃ রিপোর্ট স্বাক্ষরিত করার পর আর পরিবর্তন করা যাবে না। ভালভাবে রিপোর্ট চেক করে স্বাক্ষরিত করুন।</p>
             </div>
             <div class="flex items-center gap-2">
               <input type="date" x-model="filterDate" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-policeNavy" />
@@ -1351,7 +1356,7 @@
               <span>নতুন ইউজারের জন্য ইউজার নাম যুক্ত করুন</span>
             </h4>
             <p class="text-xs text-slate-600 mt-1">
-              এখানে নতুন ইউজারের <span class="font-bold text-policeNavy">ইউজার নাম (বিপি নাম্বার)</span> এন্ট্রি করলে তা সরাসরি সার্ভার-এর <span class="font-bold text-policeNavy">"user"</span> যুক্ত হবে, উক্ত নতুন ইউজার পরবর্তীতে পাসওয়ার্ড সেট করে সাইন আপ সম্পূর্ণ করতে পারেন।
+              এখানে নতুন ইউজারের <span class="font-bold text-policeNavy">ইউজার নাম (বিপি নাম্বার)</span> এন্ট্রি করলে তা সার্ভার-এ<span class="font-bold text-policeNavy">"user"</span> যুক্ত হবে, উক্ত নতুন ইউজার পরবর্তীতে পাসওয়ার্ড সেট করে সাইন আপ সম্পূর্ণ করতে পারেন।
             </p>
           </div>
 
@@ -1359,7 +1364,7 @@
             <input type="text"
                    x-model="newPreapprovedUsername"
                    required
-                   placeholder="নতুন ইউজারের ইউজার নাম লিখুন (যেমন: BP-8501234567)"
+                   placeholder="নতুন ইউজারের ইউজার নাম লিখুন (যেমন: BP8501234567)"
                    class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-policeNavy focus:outline-none text-sm font-semibold text-policeNavy bg-white" />
             <button type="submit"
                     class="px-4 py-2.5 rounded-xl bg-policeNavy hover:bg-policeNavyLight text-policeGold font-bold text-xs sm:text-sm shadow border border-policeGold flex items-center justify-center gap-1.5 whitespace-nowrap transition">
@@ -1734,7 +1739,7 @@
             "মোট"
           ],
           rows: [
-            { rowIndex: 2, values: ["অনুমোদিত জনবল ", "1", "1", "1", "3", "2", "1", "6", "-", "1", "13"] },
+            { rowIndex: 2, values: ["অনুমোদিত জনবল ", "1", "1", "1", "2", "2", "1", "4", "-", "1", "13"] },
             { rowIndex: 3, values: ["বর্তমান কর্মরত জনবল ", "1", "1", "2", "2", "1", "1", "10", "5", "-", "23"] },
             { rowIndex: 4, values: ["অতিরিক্ত কর্মরত জনবল ", "-", "-", "1", "-", "-", "-", "5", "5", "-", "11"] },
             { rowIndex: 5, values: ["নীলফামারী জেলা হতে সিসি মূলে কর্মরত কর্মরত ", "-", "-", "-", "-", "-", "-", "5", "1", "-", "6"] },
@@ -1955,7 +1960,7 @@
           }
 
           if (!this.scriptUrl) {
-            this.showToast('সার্ভার URL সংযুক্ত নেই।', 'error');
+            this.showToast('সার্ভার সংযুক্ত নেই।', 'error');
             return;
           }
 
@@ -2126,7 +2131,7 @@
               this.systemUsersList = res.users;
             }
             this.newPreapprovedUsername = '';
-            this.showToast(`নতুন ইউজার "${newUser}" সফলভাবে Google Sheets-এর "user" শিটে যুক্ত হয়েছে!`, 'success', 5000);
+            this.showToast(`নতুন ইউজার "${newUser}" সফলভাবে সার্ভারে যুক্ত হয়েছে!`, 'success', 5000);
           } catch (err) {
             this.showToast(err.message || 'ইউজার যুক্ত করতে সমস্যা হয়েছে।', 'error', 5000);
           } finally {
@@ -2178,7 +2183,7 @@
               this.saveAuthSession();
             }
             this.userAdminForm = { rowIndex: null, mode: 'edit', username: '', password: '', name: '', bpNumber: '', designation: '', unitName: '', joiningDate: '', mobileNumber: '', role: 'user' };
-            this.showToast('ইউজার তথ্য Google Sheets-এ আপডেট হয়েছে।', 'success');
+            this.showToast('ইউজার তথ্য সার্ভারে এ আপডেট হয়েছে।', 'success');
           } catch (e) { this.showToast(e.message || 'ইউজার আপডেট ব্যর্থ।', 'error'); }
           finally { this.isLoading = false; }
         },
@@ -2223,7 +2228,7 @@
         async loadPersonnelRecords() {
           if (!this.scriptUrl || !navigator.onLine) return;
           try { const r = await this.apiCall({ action: 'getPersonnelRecords', actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } }); this.personnelRecords = Array.isArray(r.records) ? r.records : []; this.selectedPersonnelIds = this.selectedPersonnelIds.filter(id => this.personnelRecords.some(p => String(p.personnelId || p.bpNumber) === id)); this.personnelFormOpen = this.canManagePersonnel() && this.personnelRecords.length === 0; }
-          catch (e) { this.showToast(e.message || 'কর্মীদের তথ্য লোড করা যায়নি।', 'error'); }
+          catch (e) { this.showToast(e.message || ' কর্মকর্তা / কর্মচারীর তথ্য লোড করা যায়নি।', 'error'); }
         },
         async savePersonnelRecord() {
           if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল যুক্ত বা আপডেট করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; }
@@ -2236,13 +2241,13 @@
         },
         async deletePersonnelRecord(person) {
           if (!this.canManagePersonnel()) { this.showToast('চাকরির বিবরণী প্রোফাইল ডিলিট করার অনুমতি শুধু Operator-এর রয়েছে।', 'error'); return; }
-          const ok = await this.showConfirmToast('এই কর্মীর সার্ভিস প্রোফাইল মুছে ফেলবেন?', 'মুছুন', 'বাতিল', 'warning'); if (!ok) return;
+          const ok = await this.showConfirmToast('এই কর্মকর্তা/কর্মচারীর সার্ভিস প্রোফাইল মুছে ফেলবেন?', 'মুছুন', 'বাতিল', 'warning'); if (!ok) return;
           try { const r = await this.apiCall({ action: 'deletePersonnelRecord', personnelId: person.personnelId, bpNumber: person.bpNumber, actor: { username: this.currentUser?.username, sessionToken: this.currentUser?.sessionToken } }); this.personnelRecords = r.records || this.personnelRecords.filter(x => x.personnelId !== person.personnelId); this.selectedPersonnelIds = this.selectedPersonnelIds.filter(id => id !== String(person.personnelId || person.bpNumber)); if (this.selectedPersonnel && this.selectedPersonnel.personnelId === person.personnelId) this.selectedPersonnel = null; this.resetPersonnelForm(); this.personnelFormOpen = this.personnelRecords.length === 0; this.showToast('কর্মীর তথ্য মুছে ফেলা হয়েছে।', 'success'); }
           catch (e) { this.showToast(e.message || 'তথ্য মুছতে ব্যর্থ।', 'error'); }
         },
         exportPersonnel(format) {
           const records = this.getPersonnelExportRecords();
-          if (!records.length) { this.showToast('এক্সপোর্ট করার মতো কর্মীর তথ্য নেই।', 'warning'); return; }
+          if (!records.length) { this.showToast('এক্সপোর্ট করার মতো কর্মকর্তা/কর্মচারীর তথ্য নেই।', 'warning'); return; }
           const fields = [['পদবী','designation'],['নাম','name'],['কর্মরত জেলা/ইউনিট','unitName'],['বিপি','bpNumber'],['নিজ জেলা','homeDistrict'],['শ্বশুরবাড়ী জেলা','inLawsDistrict'],['রেঞ্জে যোগদান','rangeJoiningDate'],['চাকুরিতে যোগদান','serviceJoiningDate'],['ইউনিটে যোগদান','unitJoiningDate'],['মোবাইল','mobileNumber'],['পূর্ববর্তী কর্মস্থল','previousWorkplaces'],['শিক্ষা','education'],['পুরস্কার','awards'],['শাস্তি','discipline']];
           const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
           const html = '<html><meta charset="utf-8"><body><table border="1"><tr>'+fields.map(x=>'<th>'+esc(x[0])+'</th>').join('')+'</tr>'+records.map(p=>'<tr>'+fields.map(x=>'<td>'+esc(x[1]==='previousWorkplaces'?(p.previousWorkplaces||[]).map(w=>w.unit).filter(Boolean).join('; '):p[x[1]])+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
@@ -2267,7 +2272,7 @@
           this.showUserProfileModal = false;
           this.showCurrentUserProfileModal = false;
           localStorage.removeItem(AUTH_SESSION_KEY);
-          this.showToast('সফলভাবে লগআউট সম্পন্ন হয়েছে।', 'info');
+          this.showToast('সফলভাবে লগআউট সম্পন্ন হয়েছে, ধন্যবাদ।', 'info');
         },
 
         // লোকাল স্টোরেজ ব্যাকআপ সংরক্ষণ ও লোড
@@ -2391,24 +2396,22 @@
         showConfirmToast(message, confirmText = 'নিশ্চিত করুন', cancelText = 'বাতিল', type = 'warning') {
           return new Promise((resolve) => {
             const id = Date.now() + Math.random();
-            this.toasts.push({
-              id,
-              message,
-              type,
-              visible: true,
-              isConfirm: true,
-              confirmText,
-              cancelText,
-              resolver: resolve
-            });
+            this.toasts.push({ id, message, type, visible: true, isConfirm: true, isPrompt: false, confirmText, cancelText, resolver: resolve });
+          });
+        },
+
+        showPromptToast(message, placeholder = 'এখানে লিখুন', confirmText = 'সংরক্ষণ') {
+          return new Promise((resolve) => {
+            const id = Date.now() + Math.random();
+            this.toasts.push({ id, message, type: 'info', visible: true, isConfirm: true, isPrompt: true, promptValue: '', placeholder, confirmText, cancelText: 'বাতিল', resolver: resolve });
           });
         },
 
         resolveConfirmToast(toast, result) {
-          if (toast && toast.isConfirm && typeof toast.resolver === 'function') {
+          if (toast && (toast.isConfirm || toast.isPrompt) && typeof toast.resolver === 'function') {
             const fn = toast.resolver;
             toast.resolver = null;
-            fn(result);
+            fn(toast.isPrompt ? (result ? String(toast.promptValue || '').trim() : null) : result);
           }
           if (toast) this.removeToast(toast.id);
         },
@@ -2784,7 +2787,7 @@
               this.showToast('সার্ভারে এ সংরক্ষিত হয়েছে!', 'success');
             } catch (err) {
               this.enqueueOfflineAction(actionPayload);
-              this.showToast(' ব্যাকআপ নেওয়া হয়েছে। ইন্টারনেট কানেক্ট হলে আপডেট হবে।', 'info');
+              this.showToast(' ব্যাকআপ নেওয়া হয়েছে। ইন্টারনেট সংযোগ হলে আপডেট হবে।', 'info');
             } finally {
               this.isLoading = false;
             }
@@ -2813,7 +2816,7 @@
               this.showToast('তথ্য ডিলিট ও আপডেট হয়েছে।', 'success');
             } catch (err) {
               this.enqueueOfflineAction(actionPayload);
-              this.showToast(' ডিলিট হয়েছে, ইন্টারনেট কানেক্ট হলে সার্ভারে আপডেট হবে।', 'info');
+              this.showToast(' ডিলিট হয়েছে, ইন্টারনেট সংযোগ হলে সার্ভারে আপডেট হবে।', 'info');
             } finally {
               this.isLoading = false;
             }
@@ -2824,7 +2827,7 @@
         },
 
         async openNewRankModal() {
-          const rankName = prompt('নতুন পদবী বা কলামের নাম লিখুন (যেমন: নায়েক):');
+          const rankName = await this.showPromptToast('নতুন পদবী বা কলামের নাম লিখুন (যেমন: নায়েক):', 'পদবীর নাম লিখুন', 'যুক্ত করুন');
           if (!rankName || !rankName.trim()) return;
 
           const actionPayload = { action: 'addMasterColumn', rankName: rankName.trim() };
@@ -2846,7 +2849,7 @@
               this.showToast('নতুন পদবী কলাম যুক্ত ও আপডেট হয়েছে!', 'success');
             } catch (err) {
               this.enqueueOfflineAction(actionPayload);
-              this.showToast(' ব্যাকআপে কলাম যুক্ত হয়েছে, ইন্টারনেট কানেক্ট হলে আপডেট হবে।', 'info');
+              this.showToast(' ব্যাকআপে কলাম যুক্ত হয়েছে, ইন্টারনেট সংযোগ হলে আপডেট হবে।', 'info');
             } finally {
               this.isLoading = false;
             }
@@ -2857,8 +2860,8 @@
         },
 
         // DAILY REPORT OPERATIONS
-        addCustomDailyRow() {
-          const label = prompt('নতুন ছুটি বা ডিউটির নাম লিখুন:');
+        async addCustomDailyRow() {
+          const label = await this.showPromptToast('নতুন ছুটি বা ডিউটির নাম লিখুন:', 'ছুটি/ডিউটির নাম লিখুন', 'যুক্ত করুন');
           if (!label || !label.trim()) return;
           const rankCount = this.dailyForm.headers.length - 2;
           const insertIdx = this.dailyForm.rows.findIndex(r => r.isAttendanceRow);
@@ -2912,7 +2915,7 @@
               })
               .catch(() => {
                 this.enqueueOfflineAction(actionPayload);
-                this.showToast(' ব্যাকআপে সংরক্ষিত হয়েছে, ইন্টারনেট কানেক্ট হলে আপডেট হবে।', 'info');
+                this.showToast(' ব্যাকআপে সংরক্ষিত হয়েছে, ইন্টারনেট সংযোগ হলে আপডেট হবে।', 'info');
               });
           } else {
             if (this.scriptUrl) this.enqueueOfflineAction(actionPayload);
@@ -2974,7 +2977,7 @@
 
         submitSignatureForm() {
           if (!this.scriptUrl || !navigator.onLine) {
-            this.showToast('দাখিলকারী কর্মকর্তার তথ্য Google Sheets-এ সংরক্ষণ/আপডেট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য সার্ভার এ সংরক্ষণ/আপডেট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
             return;
           }
           const name = this.toBnNum((this.signatureForm.name || '').trim());
@@ -2994,7 +2997,7 @@
             return false;
           });
 
-          let successMsg = 'দাখিলকারী কর্মকর্তার তথ্য Google Sheets-এ সংরক্ষিত হয়েছে!';
+          let successMsg = 'দাখিলকারী কর্মকর্তার তথ্য সার্ভার এ সংরক্ষিত হয়েছে!';
           let isDuplicateUpdate = false;
 
           if (duplicateIdx > -1) {
@@ -3035,7 +3038,7 @@
 
         async deleteSavedOfficerById(officerId) {
           if (!this.scriptUrl || !navigator.onLine) {
-            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে ইন্টারনেট সংযোগ প্রয়োজন।', 'error');
             return;
           }
           const confirmed = await this.showConfirmToast('আপনি কি এই কর্মকর্তার তথ্য তালিকা থেকে ডিলিট করতে চান?', 'ডিলিট করুন', 'বাতিল', 'warning');
@@ -3057,7 +3060,7 @@
 
         async deleteSignatureInfo() {
           if (!this.scriptUrl || !navigator.onLine) {
-            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে অনলাইন সংযোগ প্রয়োজন।', 'error');
+            this.showToast('দাখিলকারী কর্মকর্তার তথ্য ডিলিট করতে ইন্টারনেট সংযোগ প্রয়োজন।', 'error');
             return;
           }
           const confirmed = await this.showConfirmToast('আপনি কি বর্তমান দাখিলকারী কর্মকর্তার তথ্য মুছে ফেলতে চান?', 'মুছে ফেলুন', 'বাতিল', 'warning');
@@ -3089,7 +3092,7 @@
           }
           this.recalculateAllLogic();
           if (this.savedOfficers.length > 0 && !this.selectedOfficerId) {
-            this.showToast('দৈনিক রিপোর্ট তৈরির আগে Google Sheets থেকে একজন দাখিলকারী কর্মকর্তা নির্বাচন করুন।', 'error', 5500);
+            this.showToast('দৈনিক রিপোর্ট তৈরির আগে সার্ভার থেকে একজন দাখিলকারী কর্মকর্তা নির্বাচন করুন।', 'error', 5500);
             return;
           }
 
@@ -3197,9 +3200,9 @@
               this.enqueueOfflineAction(actionPayload);
               this.editingReportMeta = null;
               if (isDuplicateDate) {
-                this.showToast(`সতর্কতা: ${bnDateStr} তারিখের রিপোর্ট পূর্বেই ছিল! ডুপ্লিকেট না করে উক্ত তারিখের তথ্য আপডেট করা হয়েছে (নেটওয়ার্ক ফিরলে সার্ভারে আপডেট হবে)।`, 'warning', 5500);
+                this.showToast(`সতর্কতা: ${bnDateStr} তারিখের রিপোর্ট পূর্বেই ছিল! ডুপ্লিকেট না করে উক্ত তারিখের তথ্য আপডেট করা হয়েছে (ইন্টারনেট ফিরলে সার্ভারে আপডেট হবে)।`, 'warning', 5500);
               } else {
-                this.showToast(' ব্যাকআপে সেভ হয়েছে। নেটওয়ার্ক ফিরলে আপডেট হবে।', 'info');
+                this.showToast(' ব্যাকআপে সেভ হয়েছে। ইন্টারনেট ফিরলে আপডেট হবে।', 'info');
               }
               this.activeTab = 'saved_reports';
             } finally {
@@ -3209,9 +3212,9 @@
             if (this.scriptUrl) this.enqueueOfflineAction(actionPayload);
             this.editingReportMeta = null;
             if (isDuplicateDate) {
-              this.showToast(`সতর্কতা: ${bnDateStr} তারিখের রিপোর্ট পূর্বেই যুক্ত ছিল! ডুপ্লিকেট যুক্ত না করে উক্ত তারিখের তথ্য লোকাল সার্ভারে আপডেট করা হয়েছে।`, 'warning', 5500);
+              this.showToast(`সতর্কতা: ${bnDateStr} তারিখের রিপোর্ট পূর্বেই যুক্ত ছিল! ডুপ্লিকেট যুক্ত না করে উক্ত তারিখের তথ্য সার্ভারে আপডেট করা হয়েছে।`, 'warning', 5500);
             } else {
-              this.showToast('রিপোর্ট ব্যাকআপ নেওয়া হয়েছে! ইন্টারনেট কানেক্ট হলে সার্ভারে এ যুক্ত হবে।', 'success');
+              this.showToast('রিপোর্ট ব্যাকআপ নেওয়া হয়েছে! ইন্টারনেট সংযোগ হলে সার্ভারে এ যুক্ত হবে।', 'success');
             }
             this.activeTab = 'saved_reports';
             this.isLoading = false;
@@ -3277,7 +3280,7 @@
         async returnSavedReport(rpt, targetRole) {
           if (!this.canReturnReport(rpt)) { this.showToast('রিপোর্ট ফেরত দেওয়ার অনুমতি শুধু Unit Head-এর রয়েছে।', 'error'); return; }
           const targetLabel = targetRole === 'operator' ? 'Operator' : 'Supervisor';
-          const reason = window.prompt(targetLabel + '-এর কাছে ফেরত দেওয়ার কারণ লিখুন:');
+          const reason = await this.showPromptToast(targetLabel + '-এর কাছে ফেরত দেওয়ার কারণ লিখুন:', 'ফেরত দেওয়ার কারণ লিখুন', 'পরবর্তী');
           if (reason === null) return;
           if (!String(reason).trim()) { this.showToast('ফেরত দেওয়ার কারণ লিখতে হবে।', 'warning'); return; }
           const confirmed = await this.showConfirmToast('রিপোর্টটি ' + targetLabel + '-এর কাছে সংশোধনের জন্য ফেরত দেবেন?', 'ফেরত দিন', 'বাতিল', 'warning');
@@ -3313,7 +3316,7 @@
               this.showToast('রিপোর্ট ডিলিট ও আপডেট করা হয়েছে।', 'success');
             } catch (err) {
               this.enqueueOfflineAction(actionPayload);
-              this.showToast(' ডিলিট হয়েছে, ইন্টারনেট কানেক্ট হলে সার্ভারে আপডেট হবে।', 'info');
+              this.showToast(' ডিলিট হয়েছে, ইন্টারনেট সংযোগ হলে সার্ভারে আপডেট হবে।', 'info');
             } finally {
               this.isLoading = false;
             }
@@ -3445,7 +3448,7 @@
             }
             await this.loadLeaveRecords();
             this.showLeaveModal = false;
-            this.showToast('ছুটির তথ্য Google Sheets-এ সংরক্ষিত হয়েছে।', 'success');
+            this.showToast('ছুটির তথ্য সার্ভার এ সংরক্ষিত হয়েছে।', 'success');
           } catch (err) { this.showToast(err.message || 'সংরক্ষণ করা যায়নি', 'error'); }
           finally { this.leaveSaving = false; }
         },
@@ -3460,7 +3463,8 @@
 
         async removeLeaveRecord(item) {
           if (!this.canManagePersonnel() || item.attended) { this.showToast('হাজির সম্পন্ন তথ্য ডিলিট করা যাবে না।', 'error'); return; }
-          if (!confirm('এই সদস্যের ছুটির তথ্য ডিলিট করতে চান?')) return;
+          const confirmed = await this.showConfirmToast('এই সদস্যের ছুটির তথ্য ডিলিট করতে চান?', 'ডিলিট করুন', 'বাতিল', 'warning');
+          if (!confirmed) return;
           try {
             const data = await this.apiCall({ action: 'deleteLeaveRecord', recordId: item.id });
             this.leaveRecords = data.records || [];
@@ -3475,7 +3479,8 @@
 
         async markLeaveAttendance(item) {
           if (!this.canManagePersonnel() || item.attended || !this.isLeaveAttendanceDue(item)) return;
-          if (!confirm(`${item.name} — হাজিরা সম্পন্ন হিসেবে চিহ্নিত করবেন? এরপর তথ্য এডিট/ডিলিট করা যাবে না।`)) return;
+          const confirmed = await this.showConfirmToast(`${item.name} — হাজিরা সম্পন্ন হিসেবে চিহ্নিত করবেন? এরপর তথ্য এডিট/ডিলিট করা যাবে না।`, 'হাজিরা নিশ্চিত করুন', 'বাতিল', 'warning');
+          if (!confirmed) return;
           try {
             const data = await this.apiCall({ action: 'markLeaveAttendance', recordId: item.id });
             this.leaveRecords = data.records || [];
@@ -3491,7 +3496,7 @@
           const body = rows.map((r,i) => `<tr><td>${this.toBnNum(i+1)}</td><td><b>${esc(r.designation)}</b><br>${esc(r.name)}</td><td>${this.toBnNum(esc(r.bpNumber))}</td><td>${esc(r.leaveAmount)}</td><td>${bnDate(r.leaveDate)}</td><td>${bnDate(r.joiningDate)}</td><td>${esc(r.comment || '—')}${r.attended ? '<br><b>হাজির সম্পন্ন</b>' : ''}</td></tr>`).join('');
           const win = window.open('', '_blank');
           if (!win) { this.showToast('প্রিন্ট উইন্ডো ব্লক হয়েছে; পপআপ অনুমতি দিন।', 'error'); return; }
-          win.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>ছুটির তথ্যাদি</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet"><style>body{font-family:'Hind Siliguri',sans-serif;color:#111;padding:18px}.bn-num{font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.55px #000;color:#000}h2,p{text-align:center;margin:3px}table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px}th,td{border:1px solid #333;padding:7px;text-align:center}th{background:#e8edf4;font-weight:700}td:nth-child(2){text-align:left}td:first-child,td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6){font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.4px #000}@page{size:A4 landscape;margin:12mm}</style></head><body><h2>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</h2><h2>বাংলাদেশ পুলিশ</h2><h2>ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h2><p><b>ছুটির তথ্যাদি</b></p><p>প্রিন্টের তারিখ: <strong class="bn-num">${printedAt}</strong></p><p>মোট রেকর্ড: <strong class="bn-num">${this.toBnNum(rows.length)}</strong></p><table><thead><tr><th>ক্রমিক</th><th>পদবী ও নাম</th><th>বিপি নাম্বার</th><th>ছুটির পরিমাণ</th><th>ছুটি যাওয়ার তারিখ</th><th>হাজির হওয়ার তারিখ</th><th>মন্তব্য/হাজিরা</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>{window.print()}<\/script></body></html>`);
+          win.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>ছুটির তথ্যাদি</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet"><style>body{font-family:'Hind Siliguri',sans-serif;color:#111;padding:18px}.bn-num{font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.55px #000;color:#000}h2,p{text-align:center;margin:3px}table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px}th,td{border:1px solid #333;padding:7px;text-align:center}th{background:#e8edf4;font-weight:700}td:nth-child(2){text-align:left}td:first-child,td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6){font-family:'Noto Serif Bengali','Hind Siliguri',serif;font-weight:900;-webkit-text-stroke:.4px #000}@page{size:A4 landscape;margin:12mm}</style></head><body><h2>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</h2><h2>বাংলাদেশ পুলিশ</h2><h2>ইন-সার্ভিস ট্রেনিং সেন্টার, নীলফামারী</h2><p><b>ছুটির তথ্যাদি</b></p><p>প্রিন্টের তারিখ: <strong class="bn-num">${printedAt}</strong></p><p>মোট ছুটির পরিমাণ: <strong class="bn-num">${this.toBnNum(rows.length)}</strong></p><table><thead><tr><th>ক্রমিক</th><th>পদবী ও নাম</th><th>বিপি নাম্বার</th><th>ছুটির পরিমাণ</th><th>ছুটি যাওয়ার তারিখ</th><th>হাজির হওয়ার তারিখ</th><th>মন্তব্য/হাজির</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>{window.print()}<\/script></body></html>`);
           win.document.close();
         },
 
